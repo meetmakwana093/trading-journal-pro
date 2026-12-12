@@ -610,7 +610,7 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
         </h3>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
           <div>
-            <h4 style={{ margin: '0 0 16px 0', color: '#8B5CF6', fontSize: '0.85rem', fontWeight: 600' }}>Max Drawdown Rules</h4>
+            <h4 style={{ margin: '0 0 16px 0', color: '#8B5CF6', fontSize: '0.85rem', fontWeight: 600 }}>Max Drawdown Rules</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
                 <span style={{ color: 'rgba(255,255,255,0.6)' }}>Calculation Method</span>
@@ -652,7 +652,7 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
           </div>
 
           <div>
-            <h4 style={{ margin: '0 0 16px 0', color: '#FF5555', fontSize: '0.85rem', fontWeight: 600' }}>Daily Loss Rules</h4>
+            <h4 style={{ margin: '0 0 16px 0', color: '#FF5555', fontSize: '0.85rem', fontWeight: 600 }}>Daily Loss Rules</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
                 <span style={{ color: 'rgba(255,255,255,0.6)' }}>Limit Type</span>
@@ -688,7 +688,7 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
           </div>
 
           <div>
-            <h4 style={{ margin: '0 0 16px 0', color: '#00FF88', fontSize: '0.85rem', fontWeight: 600' }}>Profit Target Rules</h4>
+            <h4 style={{ margin: '0 0 16px 0', color: '#00FF88', fontSize: '0.85rem', fontWeight: 600 }}>Profit Target Rules</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.85rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 12px', background: 'rgba(255,255,255,0.02)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
                 <span style={{ color: 'rgba(255,255,255,0.6)' }}>Target Percentage</span>

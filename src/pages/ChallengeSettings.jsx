@@ -616,7 +616,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
               <div style={{ gridColumn: 'span 2' }}>
-                <h4 style={{ margin: '0 0 16px 0', color: '#8B5CF6', fontSize: '0.85rem', fontWeight: 600' }}>
+                <h4 style={{ margin: '0 0 16px 0', color: '#8B5CF6', fontSize: '0.85rem', fontWeight: 600 }}>
                   Drawdown Configuration Details
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
@@ -642,7 +642,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
               </div>
 
               <div style={{ gridColumn: 'span 2' }}>
-                <h4 style={{ margin: '0 0 16px 0', color: '#FF5555', fontSize: '0.85rem', fontWeight: 600' }}>
+                <h4 style={{ margin: '0 0 16px 0', color: '#FF5555', fontSize: '0.85rem', fontWeight: 600 }}>
                   Daily Loss Baseline Options
                 </h4>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
@@ -947,10 +947,10 @@ const ActionCard = ({ title, description, icon, color, onClick, warning }) => (
         {icon}
       </div>
       <div style={{ flex: 1 }}>
-        <h4 style={{ margin: '0 0 8px 0', color: '#FFF', fontSize: '1rem', fontWeight: 700' }}>{title}</h4>
+        <h4 style={{ margin: '0 0 8px 0', color: '#FFF', fontSize: '1rem', fontWeight: 700 }}>{title}</h4>
         <p style={{ margin: 0, color: '#D1D5DB', fontSize: '0.85rem', lineHeight: 1.6 }}>{description}</p>
         {warning && (
-          <p style={{ margin: '12px 0 0 0', color: '#FF8800', fontSize: '0.75rem', fontWeight: 600' }}>
+          <p style={{ margin: '12px 0 0 0', color: '#FF8800', fontSize: '0.75rem', fontWeight: 600 }}>
             ⚠️ {warning}
           </p>
         )}
