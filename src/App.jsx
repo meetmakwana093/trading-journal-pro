@@ -17,6 +17,13 @@ import DataImport from './pages/DataImport.jsx';
 import Settings from './pages/Settings.jsx';
 import LoginPage from './pages/LoginPage';
 
+// Prop Firm Pages
+import PropFirmOverview from './pages/PropFirmOverview.jsx';
+import RiskDrawdown from './pages/RiskDrawdown.jsx';
+import PerformanceAnalytics from './pages/PerformanceAnalytics.jsx';
+import PayoutTracker from './pages/PayoutTracker.jsx';
+import ChallengeSettings from './pages/ChallengeSettings.jsx';
+
 import { getUser, getToken, saveAuth, logout } from './auth/authService';
 import './App.css';
 
@@ -321,6 +328,16 @@ export default function App() {
       items: [
         { label: 'Dashboard', value: 'home', icon: '⚡' },
         { label: 'Milestones', value: 'milestones', icon: '🏆' },
+      ]
+    },
+    {
+      category: 'Prop Firm Challenge',
+      items: [
+        { label: 'Prop Firm Overview', value: 'propFirmOverview', icon: '🏢' },
+        { label: 'Risk & Drawdown', value: 'riskDrawdown', icon: '📉' },
+        { label: 'Performance Analytics', value: 'performanceAnalytics', icon: '📈' },
+        { label: 'Payout Tracker', value: 'payoutTracker', icon: '💰' },
+        { label: 'Challenge Settings', value: 'challengeSettings', icon: '⚙️' }
       ]
     },
     {
