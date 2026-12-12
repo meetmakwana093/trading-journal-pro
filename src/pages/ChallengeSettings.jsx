@@ -968,7 +968,7 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
         exit={{ opacity: 0 }}
         style={{
           position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)',
-          backdropFilter: 'blur(8px)', zIndex: 100, display: 'flex',
+          backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex',
           justifyContent: 'center', alignItems: 'center', padding: '20px'
         }}
         onClick={(e) => { if(e.target === e.currentTarget) onClose(); }}
@@ -981,7 +981,8 @@ const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText,
             background: 'rgba(13,17,28,0.98)', border: `1px solid ${confirmColor}40`,
             borderRadius: '20px', width: '100%', maxWidth: '450px',
             display: 'flex', flexDirection: 'column', boxShadow: '0 20px 60px rgba(0,0,0,0.8)',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            zIndex: 10000
           }}
         >
           <div style={{ padding: '24px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>

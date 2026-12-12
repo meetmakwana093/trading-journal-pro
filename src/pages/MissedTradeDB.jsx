@@ -115,12 +115,12 @@ const MissedTradeDB = ({ missedTrades = [], onAddMissedTrade, onDeleteMissedTrad
         {showForm && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)', zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}
             onClick={(e) => { if(e.target === e.currentTarget) setShowForm(false); }}
           >
             <motion.div
               initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }}
-              style={{ background: 'rgba(13,17,28,0.98)', border: '1px solid rgba(255,51,51,0.3)', borderRadius: '20px', width: '100%', maxWidth: '600px', padding: '30px', boxShadow: '0 20px 60px rgba(255,51,51,0.1)' }}
+              style={{ background: 'rgba(13,17,28,0.98)', border: '1px solid rgba(255,51,51,0.3)', borderRadius: '20px', width: '100%', maxWidth: '600px', padding: '30px', boxShadow: '0 20px 60px rgba(255,51,51,0.1)', zIndex: 10000 }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                 <div>

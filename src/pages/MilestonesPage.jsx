@@ -369,12 +369,12 @@ const MilestonesPage = ({ trades = [] }) => {
         {selectedBadge && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)', zIndex: 100, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}
+            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '20px' }}
             onClick={(e) => { if(e.target === e.currentTarget) setSelectedBadge(null); }}
           >
             <motion.div
               initial={{ scale: 0.95, y: 20 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.95, y: 20 }}
-              style={{ background: 'rgba(13,17,28,0.98)', border: '1px solid rgba(0,255,136,0.3)', borderRadius: '20px', width: '100%', maxWidth: '500px', padding: '30px', boxShadow: '0 20px 60px rgba(0,255,136,0.15)', textAlign: 'center' }}
+              style={{ background: 'rgba(13,17,28,0.98)', border: '1px solid rgba(0,255,136,0.3)', borderRadius: '20px', width: '100%', maxWidth: '500px', padding: '30px', boxShadow: '0 20px 60px rgba(0,255,136,0.15)', textAlign: 'center', zIndex: 10000 }}
             >
               <div style={{ fontSize: '4rem', marginBottom: '10px' }}>{selectedBadge.icon}</div>
               <h2 style={{ margin: '0 0 10px 0', fontSize: '1.8rem', color: '#FFF' }}>{selectedBadge.label}</h2>
