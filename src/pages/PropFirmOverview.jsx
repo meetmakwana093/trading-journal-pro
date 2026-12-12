@@ -247,7 +247,7 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify(formData)
       });
@@ -299,7 +299,7 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify(formData)
       });
@@ -395,29 +395,27 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
     }
   };
 
-  if (!metrics && !loading) {
-    return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏢</div>
-        <h2 style={{ margin: '0 0 8px 0', color: '#FFF' }}>No Prop Firm Accounts</h2>
-        <p style={{ margin: '0 0 24px 0' }}>Create your first prop firm challenge account to start tracking</p>
-        <button
-          onClick={() => setShowAddModal(true)}
-          style={{
-            background: 'linear-gradient(135deg, #00FF88 0%, #00CC6A 100%)',
-            border: 'none',
-            color: '#000',
-            padding: '12px 24px',
-            borderRadius: '8px',
-            fontWeight: 700,
-            cursor: 'pointer'
-          }}
-        >
-          + Add Prop Firm Account
-        </button>
-      </div>
-    );
-  }
+  {!m && !loading && (
+  <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
+    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏢</div>
+    <h2 style={{ margin: '0 0 8px 0', color: '#FFF' }}>No Prop Firm Accounts</h2>
+    <p style={{ margin: '0 0 24px 0' }}>Create your first prop firm challenge account to start tracking</p>
+    <button
+      onClick={() => { setEditingAccountId(null); setShowAddModal(true); }}
+      style={{
+        background: 'linear-gradient(135deg, #00FF88 0%, #00CC6A 100%)',
+        border: 'none',
+        color: '#000',
+        padding: '12px 24px',
+        borderRadius: '8px',
+        fontWeight: 700,
+        cursor: 'pointer'
+      }}
+    >
+      + Add Prop Firm Account
+    </button>
+  </div>
+)}
 
   const selectedAccount = accounts.find(a => a.id === selectedAccountId);
   const m = metrics;

@@ -113,7 +113,7 @@ const PayoutTracker = ({ trades = [], selectedAccountId, onAccountChange }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify({
           totalProfit: parseFloat(payoutForm.totalProfit),

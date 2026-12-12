@@ -80,7 +80,10 @@ const PerformanceAnalytics = ({ trades = [], selectedAccountId, onAccountChange 
     }
   }, [selectedAccountId]);
 
-  if (!metrics && !loading) {
+  const m = metrics;
+  const account = m?.account;
+
+  if (!m && !loading) {
     return (
       <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
         <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📊</div>
@@ -89,9 +92,6 @@ const PerformanceAnalytics = ({ trades = [], selectedAccountId, onAccountChange 
       </div>
     );
   }
-
-  const m = metrics;
-  const account = m?.account;
 
   // Calculate performance metrics from trades
   const performanceMetrics = useMemo(() => {

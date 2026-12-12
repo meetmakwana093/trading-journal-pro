@@ -71,7 +71,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${getToken()}`
         },
         body: JSON.stringify(updatedData)
       });

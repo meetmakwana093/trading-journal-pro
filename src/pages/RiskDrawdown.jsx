@@ -87,16 +87,6 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
     }
   }, [selectedAccountId]);
 
-  if (!metrics && !loading) {
-    return (
-      <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📉</div>
-        <h2 style={{ margin: '0 0 8px 0', color: '#FFF' }}>Risk & Drawdown Analysis</h2>
-        <p style={{ margin: '0 0 24px 0' }}>Select a prop firm account to view detailed risk metrics</p>
-      </div>
-    );
-  }
-
   const m = metrics;
   const dd = m?.maxDrawdown;
   const dl = m?.dailyLoss;

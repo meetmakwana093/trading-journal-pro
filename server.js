@@ -1405,9 +1405,9 @@ app.get('/api/prop-accounts/:id/metrics', verifyToken, authorize('user'), async 
 
     // 6. FUNDED ACCOUNT & PAYOUT TRACKER
     const [payouts] = await pool.query('SELECT * FROM prop_payouts WHERE account_id = ? AND user_id = ?', [req.params.id, req.user.id]);
-    const totalPayouts = payouts[0].reduce((sum, p) => sum + parseFloat(p.total_profit || 0), 0);
-    const totalTraderShare = payouts[0].reduce((sum, p) => sum + parseFloat(p.trader_share || 0), 0);
-    const totalFirmShare = payouts[0].reduce((sum, p) => sum + parseFloat(p.firm_share || 0), 0);
+    const totalPayouts = payouts.reduce((sum, p) => sum + parseFloat(p.total_profit || 0), 0);
+    const totalTraderShare = payouts.reduce((sum, p) => sum + parseFloat(p.trader_share || 0), 0);
+    const totalFirmShare = payouts.reduce((sum, p) => sum + parseFloat(p.firm_share || 0), 0);
 
     // Eligible profit (total profit minus already paid out)
     const totalFundedProfit = achievedProfit;
@@ -1494,7 +1494,7 @@ app.get('/api/prop-accounts/:id/metrics', verifyToken, authorize('user'), async 
         totalPayouts: parseFloat(totalPayouts.toFixed(2)),
         totalTraderShare: parseFloat(totalTraderShare.toFixed(2)),
         totalFirmShare: parseFloat(totalFirmShare.toFixed(2)),
-        payoutHistory: payouts[0].map(p => ({
+        payoutHistory: payouts.map(p => ({
           id: p.id,
           totalProfit: parseFloat(p.total_profit),
           traderShare: parseFloat(p.trader_share),
