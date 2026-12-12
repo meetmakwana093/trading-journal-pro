@@ -24,7 +24,14 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
     positiveTags: '',
     negativeTags: '',
     account: 'Account1',
-    rating: 5
+    rating: 5,
+    // Prop Firm fields
+    propAccountId: '',
+    commission: 0,
+    swap: 0,
+    status: 'CLOSED',
+    floatingPnl: 0,
+    closeTime: ''
   };
 
   const [formData, setFormData] = useState(defaultFormState);
@@ -63,14 +70,14 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
     setEditingTradeId(trade.id);
     setFormData({
       symbol: trade.symbol,
-      date: trade.date || trade.entryTime.split(' ')[0], 
+      date: trade.date || trade.entryTime.split(' ')[0],
       session: trade.session || 'New York',
       direction: trade.direction || 'LONG',
       entryPrice: trade.entryPrice === 0 ? '' : trade.entryPrice,
       stopLoss: trade.stopLoss === 0 ? '' : trade.stopLoss,
       exitPrice: trade.exitPrice === 0 ? '' : trade.exitPrice,
       playbookId: trade.playbookId || '',
-      model: trade.playbookId ? '' : trade.model, 
+      model: trade.playbookId ? '' : trade.model,
       profitLoss: trade.profitLoss,
       followedPlan: trade.followedPlan !== false,
       be: trade.be || false,
@@ -78,10 +85,16 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
       positiveTags: trade.positiveTags ? trade.positiveTags.join(', ') : '',
       negativeTags: trade.negativeTags ? trade.negativeTags.join(', ') : '',
       account: trade.account || 'Account1',
-      rating: trade.rating || 5
+      rating: trade.rating || 5,
+      propAccountId: trade.propAccountId || '',
+      commission: trade.commission || 0,
+      swap: trade.swap || 0,
+      status: trade.status || 'CLOSED',
+      floatingPnl: trade.floatingPnl || 0,
+      closeTime: trade.closeTime || ''
     });
     setShowForm(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' }); 
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleSubmit = (e) => {
@@ -92,7 +105,7 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
     const finalModelName = selectedPb ? selectedPb.name : formData.model;
 
     const tradePayload = {
-      id: editingTradeId || Date.now(), 
+      id: editingTradeId || Date.now(),
       symbol: formData.symbol.toUpperCase(),
       entryPrice: parseFloat(formData.entryPrice) || 0,
       stopLoss: parseFloat(formData.stopLoss) || 0,
@@ -100,7 +113,7 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
       profitLoss: parseFloat(formData.profitLoss),
       riskReward: calculatedRR,
       entryTime: dateObj.toISOString().slice(0, 19).replace('T', ' '),
-      
+
       date: formData.date,
       formattedDate: dateObj.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
       session: formData.session,
@@ -108,7 +121,7 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
       followedPlan: formData.followedPlan,
       be: formData.be,
       entryWindow: formData.entryWindow,
-      model: finalModelName, 
+      model: finalModelName,
       playbookId: formData.playbookId ? parseInt(formData.playbookId) : null,
       positiveTags: formData.positiveTags.split(',').map(t => t.trim()).filter(t => t),
       negativeTags: formData.negativeTags.split(',').map(t => t.trim()).filter(t => t),
@@ -117,7 +130,14 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
       win: parseFloat(formData.profitLoss) > 0,
       dow: dateObj.toLocaleDateString('en-US', { weekday: 'short' }),
       month: dateObj.toLocaleDateString('en-US', { month: 'long' }),
-      year: dateObj.getFullYear()
+      year: dateObj.getFullYear(),
+      // Prop Firm fields
+      propAccountId: formData.propAccountId ? parseInt(formData.propAccountId) : null,
+      commission: parseFloat(formData.commission) || 0,
+      swap: parseFloat(formData.swap) || 0,
+      status: formData.status || 'CLOSED',
+      floatingPnl: parseFloat(formData.floatingPnl) || 0,
+      closeTime: formData.closeTime || null
     };
 
     if (editingTradeId) {
@@ -307,6 +327,35 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
               <div style={styles.checkboxGroup}>
                 <input type="checkbox" name="be" checked={formData.be} onChange={handleChange} style={styles.checkbox} />
                 <label style={styles.label}>Hit Breakeven (BE)</label>
+              </div>
+
+              {/* Prop Firm Fields */}
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Prop Account ID</label>
+                <input style={styles.input} type="text" name="propAccountId" placeholder="e.g., 1" value={formData.propAccountId} onChange={handleChange} />
+              </div>
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Commission ($)</label>
+                <input style={styles.input} type="number" step="0.01" name="commission" placeholder="0.00" value={formData.commission} onChange={handleChange} />
+              </div>
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Swap ($)</label>
+                <input style={styles.input} type="number" step="0.01" name="swap" placeholder="0.00" value={formData.swap} onChange={handleChange} />
+              </div>
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Status</label>
+                <select style={styles.input} name="status" value={formData.status} onChange={handleChange}>
+                  <option value="CLOSED">Closed</option>
+                  <option value="OPEN">Open</option>
+                </select>
+              </div>
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Floating P&L ($)</label>
+                <input style={styles.input} type="number" step="0.01" name="floatingPnl" placeholder="0.00" value={formData.floatingPnl} onChange={handleChange} />
+              </div>
+              <div style={styles.inputGroup}>
+                <label style={styles.label}>Close Time</label>
+                <input style={styles.input} type="datetime-local" name="closeTime" value={formData.closeTime} onChange={handleChange} />
               </div>
             </div>
             <button type="submit" style={styles.submitButton}>

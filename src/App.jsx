@@ -127,12 +127,15 @@ export default function App() {
 
   const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth());
   const [calendarYear, setCalendarYear] = useState(new Date().getFullYear());
-  
+
   // 🟢 NEW: Calendar Modal State
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(null);
 
   // ✅ QUICK ADD: tells TradesDB to open its form right after navigating
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+
+  // Prop Firm Challenge
+  const [selectedPropAccountId, setSelectedPropAccountId] = useState(null);
 
   const parseTags = (tags) => {
     if (Array.isArray(tags)) return tags;
@@ -197,6 +200,16 @@ export default function App() {
       .then(res => res.json())
       .then(data => { if (Array.isArray(data)) setCharts(data); })
       .catch(err => console.error('Failed to fetch charts:', err));
+
+    // Fetch prop firm accounts
+    fetch(`${API}/prop-accounts`, { headers: { 'Authorization': `Bearer ${getToken()}` } })
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data) && data.length > 0 && !selectedPropAccountId) {
+          setSelectedPropAccountId(data[0].id);
+        }
+      })
+      .catch(err => console.error('Failed to fetch prop accounts:', err));
   }, [user]);
 
   const handleAddTrade = (newTrade) => {
@@ -471,6 +484,32 @@ export default function App() {
     }).format(number);
   };
 
+  // Fetch prop firm metrics for dashboard
+  const [propMetrics, setPropMetrics] = useState(null);
+  const [propMetricsLoading, setPropMetricsLoading] = useState(false);
+
+  const fetchPropMetrics = async () => {
+    if (!selectedPropAccountId) return;
+    setPropMetricsLoading(true);
+    try {
+      const res = await fetch(`${API}/prop-accounts/${selectedPropAccountId}/metrics`, {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPropMetrics(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch prop metrics:', err);
+    } finally {
+      setPropMetricsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPropMetrics();
+  }, [selectedPropAccountId, trades.length]); // Refetch when trades change
+
   const getCalendarData = (trades) => {
     const grouped = {};
     trades.forEach(t => {
@@ -528,6 +567,16 @@ export default function App() {
     { label: 'Returns', value: metrics.returns, suffix: '%', color: metrics.returns >= 0 ? '#00FF88' : '#FF3333', glow: 'rgba(0,255,136,0.4)' },
     { label: 'Profit Factor', value: metrics.profitFactor, color: '#00FF88', glow: 'rgba(0,255,136,0.4)' },
   ];
+
+  // Prop Firm Dashboard Metric Cards
+  const propMetricCards = propMetrics ? [
+    { label: 'Challenge Status', value: propMetrics.account?.status || '—', color: '#F2994A', glow: 'rgba(242,153,74,0.4)' },
+    { label: 'Profit Target', value: `${propMetrics.profitTarget?.targetProgress?.toFixed(1) || 0}%`, suffix: '', color: propMetrics.profitTarget?.targetCompleted ? '#00FF88' : '#F2994A', glow: 'rgba(242,153,74,0.4)' },
+    { label: 'Daily DD Used', value: `${propMetrics.dailyLoss?.utilizationPercent?.toFixed(1) || 0}%`, suffix: '', color: propMetrics.dailyLoss?.breached ? '#FF3333' : '#FF5555', glow: 'rgba(255,51,51,0.4)', warning: propMetrics.dailyLoss?.breached },
+    { label: 'Max DD Used', value: `${propMetrics.maxDrawdown ? ((propMetrics.maxDrawdown.currentDrawdown / propMetrics.maxDrawdown.limit) * 100).toFixed(1) : 0}%`, suffix: '', color: propMetrics.maxDrawdown?.breached ? '#FF3333' : '#8B5CF6', glow: 'rgba(139,92,246,0.4)', warning: propMetrics.maxDrawdown?.breached },
+    { label: 'Trading Days', value: `${propMetrics.tradingDays?.actual || 0} / ${propMetrics.tradingDays?.minimumRequired || 5}`, suffix: '', color: '#2D9CDB', glow: 'rgba(45,156,219,0.4)' },
+    { label: 'Account Balance', value: propMetrics.currentBalance ? `$${propMetrics.currentBalance.toLocaleString()}` : '—', color: '#3b82f6', glow: 'rgba(59,130,246,0.4)' },
+  ] : [];
 
   // 🟢 NEW: Calculation for the Calendar Day Modal
   const selectedDayTrades = selectedCalendarDate ? trades.filter(t => {
@@ -894,6 +943,37 @@ export default function App() {
                       ))}
                     </div>
 
+                    {/* Prop Firm Challenge Metrics */}
+                    {propMetrics && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.3 }}
+                        style={{ marginBottom: '20px' }}
+                      >
+                        <h3 style={{ margin: '0 0 12px 0', color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                          Prop Firm Challenge
+                        </h3>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '12px' }}>
+                          {propMetricCards.map((card, i) => (
+                            <motion.div
+                              key={card.label}
+                              initial={{ opacity: 0, y: 20 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.3 + i * 0.06 }}
+                              whileHover={{ y: -4, boxShadow: `0 12px 40px ${card.glow}` }}
+                              style={{ background: card.warning ? 'rgba(255,51,51,0.05)' : 'rgba(13,17,28,0.95)', border: card.warning ? '1px solid rgba(255,51,51,0.2)' : `1px solid rgba(255,255,255,0.07)`, borderRadius: '16px', padding: '16px 12px', textAlign: 'center', cursor: 'pointer', transition: 'all 0.3s', boxShadow: card.warning ? '0 4px 20px rgba(255,51,51,0.2)' : '0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.04)' }}
+                            >
+                              <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.6rem', marginBottom: '6px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{card.label}</div>
+                              <div style={{ color: card.warning ? '#FF3333' : card.color, fontSize: '1.4rem', fontWeight: 800, fontFamily: 'JetBrains Mono, monospace', letterSpacing: '-0.02em' }}>
+                                {card.value}
+                              </div>
+                            </motion.div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+
                     <MagneticCard style={{ background: 'rgba(13,17,28,0.95)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04)', marginBottom: '24px' }}>
                       <h3 style={{ color: 'rgba(255,255,255,0.6)', margin: '0 0 14px 0', fontSize: '0.75rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                         Account Growth Pipeline
@@ -1033,7 +1113,17 @@ export default function App() {
                 transition={{ duration: 0.2 }}
                 style={{ flex: 1, width: '100%', maxWidth: '100%' }}
               >
-                {activeTab === 'playbook' ? (
+                {activeTab === 'propFirmOverview' ? (
+                  <PropFirmOverview trades={trades} selectedAccountId={selectedPropAccountId} onAccountChange={setSelectedPropAccountId} />
+                ) : activeTab === 'riskDrawdown' ? (
+                  <RiskDrawdown trades={trades} selectedAccountId={selectedPropAccountId} onAccountChange={setSelectedPropAccountId} />
+                ) : activeTab === 'performanceAnalytics' ? (
+                  <PerformanceAnalytics trades={trades} selectedAccountId={selectedPropAccountId} onAccountChange={setSelectedPropAccountId} />
+                ) : activeTab === 'payoutTracker' ? (
+                  <PayoutTracker trades={trades} selectedAccountId={selectedPropAccountId} onAccountChange={setSelectedPropAccountId} />
+                ) : activeTab === 'challengeSettings' ? (
+                  <ChallengeSettings trades={trades} selectedAccountId={selectedPropAccountId} onAccountChange={setSelectedPropAccountId} />
+                ) : activeTab === 'playbook' ? (
                   <Playbook playbooks={playbooks} trades={trades} onAddPlaybook={handleAddPlaybook} onDeletePlaybook={handleDeletePlaybook} />
                 ) : activeTab === 'chartGallery' ? (
                   <ChartGallery charts={charts} playbooks={playbooks} onAddChart={handleAddChart} onDeleteChart={handleDeleteChart} />
