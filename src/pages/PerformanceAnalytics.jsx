@@ -6,6 +6,8 @@ import {
   PieChart, Pie, Sector, RadialBarChart, RadialBar
 } from 'recharts';
 
+import { getToken } from '../auth/authService';
+
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const formatCurrency = (value, currency = 'USD') => {
@@ -31,7 +33,7 @@ const PerformanceAnalytics = ({ trades = [], selectedAccountId, onAccountChange 
   const fetchAccounts = async () => {
     try {
       const res = await fetch(`${API}/prop-accounts`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         const data = await res.json();
@@ -49,7 +51,7 @@ const PerformanceAnalytics = ({ trades = [], selectedAccountId, onAccountChange 
     setLoading(true);
     try {
       const res = await fetch(`${API}/prop-accounts/${accountId}/metrics`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         const data = await res.json();

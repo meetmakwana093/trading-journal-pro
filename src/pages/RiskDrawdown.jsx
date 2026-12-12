@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
 
+import { getToken } from '../auth/authService';
+
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const formatCurrency = (value, currency = 'USD') => {
@@ -23,7 +25,7 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
   const fetchAccounts = async () => {
     try {
       const res = await fetch(`${API}/prop-accounts`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         const data = await res.json();
@@ -41,7 +43,7 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
     setLoading(true);
     try {
       const res = await fetch(`${API}/prop-accounts/${accountId}/metrics`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         const data = await res.json();
@@ -57,7 +59,7 @@ const RiskDrawdown = ({ trades = [], selectedAccountId, onAccountChange }) => {
   const fetchSnapshots = async (accountId) => {
     try {
       const res = await fetch(`${API}/prop-accounts/${accountId}/snapshots`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         const data = await res.json();

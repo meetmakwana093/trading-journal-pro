@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+import { getToken } from '../auth/authService';
+
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 const formatCurrency = (value, currency = 'USD') => {
@@ -25,7 +27,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
   const fetchAccounts = async () => {
     try {
       const res = await fetch(`${API}/prop-accounts`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         const data = await res.json();
@@ -88,7 +90,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
     try {
       const res = await fetch(`${API}/prop-accounts/${selectedAccount.id}`, {
         method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         setShowDeleteConfirm(null);
@@ -104,7 +106,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
     try {
       const res = await fetch(`${API}/prop-accounts/${selectedAccount.id}/reset`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         setShowResetConfirm(null);
@@ -120,7 +122,7 @@ const ChallengeSettings = ({ trades = [], selectedAccountId, onAccountChange }) 
     try {
       const res = await fetch(`${API}/prop-accounts/${selectedAccount.id}/archive`, {
         method: 'POST',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${getToken()}` }
       });
       if (res.ok) {
         setShowArchiveConfirm(null);
