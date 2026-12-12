@@ -434,7 +434,11 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
           <button
-            onClick={() => { setEditingAccountId(null); setShowAddModal(true); }}
+            onClick={() => {
+              console.log('Add Account button clicked!');
+              setEditingAccountId(null);
+              setShowAddModal(true);
+            }}
             style={{
               background: 'linear-gradient(135deg, #00FF88 0%, #00CC6A 100%)',
               border: 'none',
@@ -1003,6 +1007,7 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onEnter={() => console.log('Modal AnimatePresence entered - showAddModal:', showAddModal)}
             style={{
               position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)',
               backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex',
