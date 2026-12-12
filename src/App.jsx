@@ -832,7 +832,7 @@ export default function App() {
 
         <div style={{ flex: 1, overflowY: 'auto', padding: '30px 40px' }}>
           <AnimatePresence mode="wait">
-            {activeTab === 'home' ? (
+            {activeTab === 'home' && (
               <motion.div
                 key="home"
                 initial={{ opacity: 0 }}
@@ -1111,7 +1111,7 @@ export default function App() {
                   </motion.div>
                 </div>
               </motion.div>
-            ) : (
+            )} : (
               <motion.div
                 key={activeTab}
                 initial={{ opacity: 0, y: 10 }}

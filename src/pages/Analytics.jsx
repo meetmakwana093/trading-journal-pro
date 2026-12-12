@@ -240,7 +240,7 @@ const Analytics = ({ trades = [] }) => {
       </div>
 
       <AnimatePresence mode="wait">
-        
+
         {/* =========================================
                   PERFORMANCE TAB
         ========================================= */}

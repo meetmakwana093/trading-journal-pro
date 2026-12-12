@@ -63,9 +63,10 @@ const ReviewPage = ({ trades = [], onUpdateTrade }) => {
       </div>
 
       <AnimatePresence mode="wait">
-        {activeTab === 'daily' ? (
+        {activeTab === 'daily' && (
           <DailyReviewTab key="daily" trades={trades} onUpdateTrade={onUpdateTrade} />
-        ) : (
+        )}
+        {activeTab === 'monthly' && (
           <MonthlyReviewTab key="monthly" trades={monthlyTrades} metrics={monthlyMetrics} selectedMonth={selectedMonth} onMonthChange={setSelectedMonth} />
         )}
       </AnimatePresence>
