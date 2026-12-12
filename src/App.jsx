@@ -1167,7 +1167,7 @@ export default function App() {
                   <div className="tab-content">Content for {activeTab}</div>
                 )}
               </motion.div>
-            )}
+            )
           </AnimatePresence>
         </div>
       </div>
