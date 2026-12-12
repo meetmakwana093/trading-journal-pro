@@ -168,12 +168,13 @@ const LoginPage = ({ onLogin }) => {
               { name: 'password', type: 'password', label: 'Password', placeholder: '••••••••', show: true },
               { name: 'confirmPassword', type: 'password', label: 'Confirm password', placeholder: '••••••••', show: tab === 'register' },
             ].filter(f => f.show).map((field, i) => (
-              <AnimatePresence mode="wait" key={field.name}>
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.06 }}
-                >
+              <motion.div
+                key={field.name}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ delay: i * 0.06 }}
+              >
                 <label style={{
                   display: 'block', marginBottom: '6px',
                   fontSize: '0.75rem', color: 'rgba(255,255,255,0.4)',
@@ -202,7 +203,6 @@ const LoginPage = ({ onLogin }) => {
                 />
               </motion.div>
             ))}
-          </AnimatePresence>
 
           {/* ERROR */}
           <AnimatePresence>
