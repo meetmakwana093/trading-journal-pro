@@ -165,7 +165,14 @@ export default function App() {
     negativeTags: parseTags(data.negativeTags || data.negative_tags),
     account: data.account || '',
     be: data.be || false,
-    win: (parseFloat(data.profitLoss !== undefined ? data.profitLoss : data.profit_loss) || 0) > 0
+    win: (parseFloat(data.profitLoss !== undefined ? data.profitLoss : data.profit_loss) || 0) > 0,
+    // Prop Firm fields
+    propAccountId: data.propAccountId || data.prop_account_id || null,
+    commission: parseFloat(data.commission) || 0,
+    swap: parseFloat(data.swap) || 0,
+    status: data.status || 'CLOSED',
+    floatingPnl: parseFloat(data.floating_pnl) || 0,
+    closeTime: data.close_time
   });
 
   const formatMissedTradeData = (data) => ({
