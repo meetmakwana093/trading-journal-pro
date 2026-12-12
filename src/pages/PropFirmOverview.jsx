@@ -395,28 +395,6 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
     }
   };
 
-  {!m && !loading && (
-  <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
-    <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏢</div>
-    <h2 style={{ margin: '0 0 8px 0', color: '#FFF' }}>No Prop Firm Accounts</h2>
-    <p style={{ margin: '0 0 24px 0' }}>Create your first prop firm challenge account to start tracking</p>
-    <button
-      onClick={() => { setEditingAccountId(null); setShowAddModal(true); }}
-      style={{
-        background: 'linear-gradient(135deg, #00FF88 0%, #00CC6A 100%)',
-        border: 'none',
-        color: '#000',
-        padding: '12px 24px',
-        borderRadius: '8px',
-        fontWeight: 700,
-        cursor: 'pointer'
-      }}
-    >
-      + Add Prop Firm Account
-    </button>
-  </div>
-)}
-
   const selectedAccount = accounts.find(a => a.id === selectedAccountId);
   const m = metrics;
 
@@ -498,6 +476,37 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
               </motion.button>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Empty State - No Account Selected or No Metrics */}
+      {!m && !loading && accounts.length > 0 && (
+        <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
+          <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏢</div>
+          <h2 style={{ margin: '0 0 8px 0', color: '#FFF' }}>Select an Account</h2>
+          <p style={{ margin: '0 0 24px 0' }}>Choose an account from the selector above to view metrics</p>
+        </div>
+      )}
+
+      {!m && !loading && accounts.length === 0 && (
+        <div style={{ padding: '40px', textAlign: 'center', color: '#9B9A97' }}>
+          <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏢</div>
+          <h2 style={{ margin: '0 0 8px 0', color: '#FFF' }}>No Prop Firm Accounts</h2>
+          <p style={{ margin: '0 0 24px 0' }}>Create your first prop firm challenge account to start tracking</p>
+          <button
+            onClick={() => { setEditingAccountId(null); setShowAddModal(true); }}
+            style={{
+              background: 'linear-gradient(135deg, #00FF88 0%, #00CC6A 100%)',
+              border: 'none',
+              color: '#000',
+              padding: '12px 24px',
+              borderRadius: '8px',
+              fontWeight: 700,
+              cursor: 'pointer'
+            }}
+          >
+            + Add Prop Firm Account
+          </button>
         </div>
       )}
 
