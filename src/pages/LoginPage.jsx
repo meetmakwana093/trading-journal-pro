@@ -162,7 +162,7 @@ const LoginPage = ({ onLogin }) => {
 
         {/* FORM */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <AnimatePresence mode="wait">
+        
             {[
               { name: 'email', type: 'email', label: 'Email address', placeholder: 'you@email.com', show: true },
               { name: 'password', type: 'password', label: 'Password', placeholder: '••••••••', show: true },
