@@ -37,18 +37,24 @@ const dbConfig = {
 
 // Role-based access control middleware
 const authorize = (requiredRole) => {
+  // ✅ FIX 1: your routes call authorize('user') / authorize('admin') with STRINGS,
+  // but the checks below compare NUMBERS (0 = user, 1 = admin). That made every
+  // protected route return 403. Convert the string to its number once, here.
+  const roleMap = { user: 0, admin: 1 };
+  const needed = typeof requiredRole === 'string' ? roleMap[requiredRole] : requiredRole;
+
   return (req, res, next) => {
     try {
       if (!req.user) {
         return res.status(401).json({ error: 'Unauthenticated' });
       }
-      // requiredRole: 0 = user, 1 = admin
-      if (requiredRole === 1) {
+      // needed: 0 = user, 1 = admin
+      if (needed === 1) {
         // Admin route: only users with role=1 (admin) can access
         if (req.user.role !== 1) {
           return res.status(403).json({ error: 'Access denied: admin role required' });
         }
-      } else if (requiredRole === 0) {
+      } else if (needed === 0) {
         // User route: allow if role=0 (user) OR role=1 (admin)
         // This lets admins manage users while regular users access their own data
         if (req.user.role !== 0 && req.user.role !== 1) {
@@ -56,7 +62,7 @@ const authorize = (requiredRole) => {
         }
       } else {
         // Specific role check with integer comparison
-        if (req.user.role !== requiredRole) {
+        if (req.user.role !== needed) {
           return res.status(403).json({ error: `Access denied: requires role ${requiredRole}` });
         }
       }
@@ -235,12 +241,17 @@ pool.query(`
 // 🟢 FIXED: This will instantly expand your column limits to prevent crashes!
 async function updateTradesTable() {
   const queries = [
-    "ALTER TABLE trades ADD COLUMN stop_loss DECIMAL(15,4) DEFAULT 0",
-    "ALTER TABLE trades ADD COLUMN risk_reward DECIMAL(10,2) DEFAULT 0",
-    "ALTER TABLE trades ADD COLUMN playbook_id INT DEFAULT NULL",
+    // ✅ FIX 2: your `users` table already existed WITHOUT a role column, so
+    // CREATE TABLE IF NOT EXISTS above skipped it. Without this column, register
+    // fails ("Unknown column 'role'") and login tokens carry no role.
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS role INT DEFAULT 0",
+    "ALTER TABLE trades ADD COLUMN IF NOT EXISTS user_id INT",
+    "ALTER TABLE trades ADD COLUMN IF NOT EXISTS stop_loss DECIMAL(15,4) DEFAULT 0",
+    "ALTER TABLE trades ADD COLUMN IF NOT EXISTS risk_reward DECIMAL(10,2) DEFAULT 0",
+    "ALTER TABLE trades ADD COLUMN IF NOT EXISTS playbook_id INT DEFAULT NULL",
     "ALTER TABLE trades MODIFY COLUMN symbol VARCHAR(100)",
-    "ALTER TABLE missed_trades MODIFY COLUMN symbol VARCHAR(100)",
-    "ALTER TABLE chart_gallery MODIFY COLUMN symbol VARCHAR(100)"
+    "ALTER TABLE missed_trades MODIFY COLUMN IF NOT EXISTS symbol VARCHAR(100)",
+    "ALTER TABLE chart_gallery MODIFY COLUMN IF NOT EXISTS symbol VARCHAR(100)"
   ];
   for (let query of queries) {
     try { await pool.query(query); } catch (e) {}

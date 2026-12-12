@@ -7,10 +7,14 @@ USE trade_journal;
 -- Trades table
 CREATE TABLE IF NOT EXISTS trades (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    symbol VARCHAR(20) NOT NULL,
+    user_id INT,
+    symbol VARCHAR(100) NOT NULL,
     entry_price DECIMAL(15,4) NOT NULL,
     exit_price DECIMAL(15,4),
     profit_loss DECIMAL(15,4),
+    stop_loss DECIMAL(15,4) DEFAULT 0,
+    risk_reward DECIMAL(10,2) DEFAULT 0,
+    playbook_id INT DEFAULT NULL,
     entry_time DATETIME NOT NULL,
     session VARCHAR(50),
     direction VARCHAR(20) NOT NULL,

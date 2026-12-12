@@ -1,1 +1,1 @@
-- [Review page tabs fix](review-page-tabs-fix.md) — Fixed ReviewPage.jsx to show DAILY REVIEW and MONTHLY REVIEW tabs
+fix_database_columns — Fixed missing database columns for trades table
