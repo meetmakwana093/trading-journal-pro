@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
@@ -154,7 +154,7 @@ const CircularProgress = ({ value, max = 100, size = 120, strokeWidth = 8, color
   );
 };
 
-const PropFirmOverview = ({ trades = [], onRefresh }) => {
+const PropFirmOverview = ({ trades = [], onRefresh, selectedAccountId, onAccountChange }) => {
   const [accounts, setAccounts] = useState([]);
   const [selectedAccountId, setSelectedAccountId] = useState(null);
   const [metrics, setMetrics] = useState(null);
@@ -398,6 +398,57 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
   const selectedAccount = accounts.find(a => a.id === selectedAccountId);
   const m = metrics;
 
+  // Performance Summary data calculations
+  const performanceSummary = useMemo(() => {
+    if (!m || !m.account) return null;
+
+    const allTrades = trades || [];
+    const accountTrades = allTrades;
+
+    const closedTrades = accountTrades.filter(t => t.status === 'CLOSED');
+    const openTrades = accountTrades.filter(t => t.status === 'OPEN');
+
+    const grossProfit = closedTrades.reduce((sum, t) => {
+      const pnl = parseFloat(t.profitLoss || 0);
+      return pnl > 0 ? sum + pnl : sum;
+    }, 0);
+
+    const grossLoss = closedTrades.reduce((sum, t) => {
+      const pnl = parseFloat(t.profitLoss || 0);
+      return pnl < 0 ? sum + Math.abs(pnl) : sum;
+    }, 0);
+
+    const totalTrades = closedTrades.length;
+    const winningTrades = closedTrades.filter(t => parseFloat(t.profitLoss || 0) > 0).length;
+    const losingTrades = closedTrades.filter(t => parseFloat(t.profitLoss || 0) < 0).length;
+    const breakEvenTrades = totalTrades - winningTrades - losingTrades;
+    const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
+    const profitFactor = grossLoss === 0 ? 0 : grossProfit / grossLoss;
+    const avgWin = winningTrades > 0 ? grossProfit / winningTrades : 0;
+    const avgLoss = losingTrades > 0 ? grossLoss / losingTrades : 0;
+    const largestWin = Math.max(...closedTrades.map(t => parseFloat(t.profitLoss || 0)).filter(n => n > 0), 0);
+    const largestLoss = Math.min(...closedTrades.map(t => parseFloat(t.profitLoss || 0)).filter(n => n < 0), 0);
+    const totalCommissions = parseFloat(m.totalCommissions || 0) || closedTrades.reduce((sum, t) => sum + parseFloat(t.commission || 0), 0);
+    const totalSwaps = parseFloat(m.totalSwaps || 0) || closedTrades.reduce((sum, t) => sum + parseFloat(t.swap || 0), 0);
+
+    return {
+      grossProfit,
+      grossLoss,
+      totalTrades,
+      winningTrades,
+      losingTrades,
+      breakEvenTrades,
+      winRate,
+      profitFactor,
+      avgWin,
+      avgLoss,
+      largestWin,
+      largestLoss,
+      totalCommissions,
+      totalSwaps,
+    };
+  }, [m, trades]);
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', width: '100%' }}>
       {/* Header */}
@@ -544,6 +595,179 @@ const PropFirmOverview = ({ trades = [], onRefresh }) => {
               warning={m.dailyLoss.breached}
             />
           </div>
+
+          {/* PERFORMANCE TRACKER SECTION */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            style={{
+              background: 'rgba(13,17,28,0.95)',
+              border: '1px solid rgba(0,255,136,0.12)',
+              borderRadius: '16px',
+              padding: '24px',
+              marginBottom: '24px',
+              boxShadow: '0 4px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.04)'
+            }}
+          >
+            <h3 style={{ margin: '0 0 20px 0', color: 'rgba(255,255,255,0.7)', fontSize: '0.8rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              PERFORMANCE SUMMARY
+            </h3>
+
+            {/* Performance Summary Metrics */}
+            {performanceSummary && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '20px' }}>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Total Net Profit</div>
+                  <div style={{ color: performanceSummary.grossProfit >= 0 ? '#00FF88' : '#FF3333', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(m.totalRealizedPnl)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Gross Profit</div>
+                  <div style={{ color: '#00FF88', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(performanceSummary.grossProfit)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Gross Loss</div>
+                  <div style={{ color: '#FF3333', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(performanceSummary.grossLoss)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Total Trades</div>
+                  <div style={{ color: '#FFF', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {performanceSummary.totalTrades}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Winning Trades</div>
+                  <div style={{ color: '#00FF88', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {performanceSummary.winningTrades}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Losing Trades</div>
+                  <div style={{ color: '#FF3333', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {performanceSummary.losingTrades}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Break-even</div>
+                  <div style={{ color: '#9B9A97', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {performanceSummary.breakEvenTrades}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Win Rate</div>
+                  <div style={{ color: '#FFF', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {performanceSummary.winRate.toFixed(1)}%
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Profit Factor</div>
+                  <div style={{ color: '#FFF', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {performanceSummary.profitFactor.toFixed(2)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Avg Win</div>
+                  <div style={{ color: '#00FF88', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(performanceSummary.avgWin)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Avg Loss</div>
+                  <div style={{ color: '#FF3333', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(performanceSummary.avgLoss)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Total Commissions</div>
+                  <div style={{ color: '#9B9A97', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(performanceSummary.totalCommissions)}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'center', background: 'rgba(255,255,255,0.02)', padding: '12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.03)' }}>
+                  <div style={{ color: '#9B9A97', fontSize: '0.6rem', textTransform: 'uppercase', marginBottom: '4px' }}>Total Swaps</div>
+                  <div style={{ color: '#9B9A97', fontSize: '1.2rem', fontWeight: '800', fontFamily: 'JetBrains Mono, monospace' }}>
+                    {formatCurrency(performanceSummary.totalSwaps)}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* PERFORMANCE CHARTS */}
+            <div style={{ marginBottom: '20px' }}>
+              <h4 style={{ margin: '0 0 12px 0', color: 'rgba(255,255,255,0.6)', fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                PERFORMANCE CHARTS
+              </h4>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
+                <ChartCard title="Equity Curve" data={[]} />
+                <ChartCard title="Cumulative P&L" data={[]} />
+                <ChartCard title="Daily P&L" data={[]} />
+                <ChartCard title="Weekly P&L" data={[]} />
+                <ChartCard title="Monthly P&L" data={[]} />
+              </div>
+            </div>
+
+            {/* TRADE ACTIVITY */}
+            <div>
+              <h4 style={{ margin: '0 0 12px 0', color: 'rgba(255,255,255,0.6)', fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                TRADE ACTIVITY
+              </h4>
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+                  <thead>
+                    <tr style={{ background: 'rgba(0,0,0,0.3)', color: '#9B9A97', textAlign: 'left' }}>
+                      <th style={{ padding: '10px 12px' }}>Symbol</th>
+                      <th style={{ padding: '10px 12px' }}>Direction</th>
+                      <th style={{ padding: '10px 12px' }}>Entry</th>
+                      <th style={{ padding: '10px 12px' }}>Exit</th>
+                      <th style={{ padding: '10px 12px' }}>Position Size</th>
+                      <th style={{ padding: '10px 12px', textAlign: 'right' }}>Net P&L</th>
+                      <th style={{ padding: '10px 12px' }}>Trade Result</th>
+                      <th style={{ padding: '10px 12px' }}>Date</th>
+                      <th style={{ padding: '10px 12px' }}>Strategy</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(trades || []).slice(0, 10).map((t, i) => (
+                      <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.03)' }}>
+                        <td style={{ padding: '10px 12px', color: '#FFF', fontWeight: 600 }}>{t.symbol}</td>
+                        <td style={{ padding: '10px 12px', color: t.direction === 'LONG' ? '#00FF88' : '#FF3333' }}>{t.direction}</td>
+                        <td style={{ padding: '10px 12px', color: '#D1D5DB' }}>{t.entryPrice || '-'}</td>
+                        <td style={{ padding: '10px 12px', color: '#D1D5DB' }}>{t.exitPrice || '-'}</td>
+                        <td style={{ padding: '10px 12px', color: '#D1D5DB' }}>-</td>
+                        <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 700, color: (parseFloat(t.profitLoss) || 0) >= 0 ? '#00FF88' : '#FF3333' }}>
+                          {(parseFloat(t.profitLoss) || 0) >= 0 ? '+' : ''}{formatCurrency(parseFloat(t.profitLoss) || 0)}
+                        </td>
+                        <td style={{ padding: '10px 12px', color: (parseFloat(t.profitLoss) || 0) >= 0 ? '#00FF88' : '#FF3333' }}>
+                          {parseFloat(t.profitLoss || 0) > 0 ? 'WIN' : parseFloat(t.profitLoss || 0) < 0 ? 'LOSS' : 'BE'}
+                        </td>
+                        <td style={{ padding: '10px 12px', color: '#D1D5DB' }}>{t.entryTime ? new Date(t.entryTime).toLocaleDateString() : '-'}</td>
+                        <td style={{ padding: '10px 12px', color: '#D1D5DB' }}>{t.model || t.strategy || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* FILTERS */}
+            <div style={{ marginTop: '20px' }}>
+              <h4 style={{ margin: '0 0 12px 0', color: 'rgba(255,255,255,0.6)', fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                FILTERS
+              </h4>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>Account: {selectedAccount ? `${selectedAccount.propFirmName} - ${selectedAccount.accountName}` : '-'}</span>
+                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>Date Range: All</span>
+                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>Symbol: All</span>
+                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>Strategy: All</span>
+                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>Result: All</span>
+              </div>
+            </div>
+          </motion.div>
 
           {/* Main Content Grid */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px' }}>

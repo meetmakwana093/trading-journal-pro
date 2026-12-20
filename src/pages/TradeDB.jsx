@@ -1,8 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react'; // ✅ QUICK ADD: added useEffect
 import { motion, AnimatePresence } from 'framer-motion';
+import { getToken } from '../auth/authService';
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 // ✅ QUICK ADD: two new props -> autoOpenForm, onAutoOpenHandled
-const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateTrade, autoOpenForm, onAutoOpenHandled }) => {
+const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUpdateTrade, autoOpenForm, onAutoOpenHandled, propAccounts = [] }) => {
   
   const [showForm, setShowForm] = useState(false);
   const [editingTradeId, setEditingTradeId] = useState(null); 
@@ -35,6 +38,28 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
   };
 
   const [formData, setFormData] = useState(defaultFormState);
+
+  // Derive personal account options from trades (unique account names)
+  const personalAccountOptions = useMemo(() => {
+    if (!trades || trades.length === 0) return [];
+    const accounts = trades.map(t => t.account).filter(a => a && a !== 'Account1' && a !== 'Account2');
+    return [...new Set(accounts)]; // Unique values only
+  }, [trades]);
+
+  // Fetch prop firm accounts to resolve account selector options
+  const [propAccountOptions, setPropAccountOptions] = useState([]);
+  useEffect(() => {
+    if (propAccounts && propAccounts.length > 0) {
+      setPropAccountOptions(propAccounts);
+      return;
+    }
+    fetch(`${API}/prop-accounts`, { headers: { 'Authorization': `Bearer ${getToken()}` } })
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) setPropAccountOptions(data);
+      })
+      .catch(err => console.error('Failed to fetch prop accounts:', err));
+  }, [propAccounts]);
 
   // ✅ QUICK ADD: when arriving from the dashboard button, open a fresh add-trade form
   useEffect(() => {
@@ -210,6 +235,19 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
 
   const renderStars = (rating) => '★'.repeat(rating || 5) + '☆'.repeat(5 - (rating || 5));
 
+  // Helper: Get display label for account
+  const getAccountLabel = (trade) => {
+    // If trade has a prop_account_id linked, find the prop account name
+    if (trade.propAccountId) {
+      const propAcc = propAccountOptions.find(p => p.id === trade.propAccountId);
+      if (propAcc) {
+        return `${propAcc.propFirmName} - ${propAcc.accountName}`;
+      }
+    }
+    // Fall back to the old account field
+    return trade.account || 'Account1';
+  };
+
   return (
     <motion.div style={styles.container} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
       <div style={styles.header}>
@@ -331,8 +369,20 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
 
               {/* Prop Firm Fields */}
               <div style={styles.inputGroup}>
-                <label style={styles.label}>Prop Account ID</label>
-                <input style={styles.input} type="text" name="propAccountId" placeholder="e.g., 1" value={formData.propAccountId} onChange={handleChange} />
+                <label style={styles.label}>Account</label>
+                <select style={styles.input} name="propAccountId" value={formData.propAccountId} onChange={handleChange}>
+                  <option value="">-- Select Account --</option>
+                  {/* Personal accounts derived from existing trade records */}
+                  {personalAccountOptions.map(acc => (
+                    <option key={acc} value={acc}>{acc}</option>
+                  ))}
+                  {/* Prop Firm accounts */}
+                  {propAccountOptions.map(acc => (
+                    <option key={`prop-${acc.id}`} value={acc.id}>
+                      {acc.propFirmName} - {acc.accountName} (Prop)
+                    </option>
+                  ))}
+                </select>
               </div>
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Commission ($)</label>
@@ -429,7 +479,7 @@ const TradesDB = ({ trades, playbooks = [], onAddTrade, onDeleteTrade, onUpdateT
                   <td style={styles.td}><span style={styles.pill('Window')}>{trade.entryWindow || '-'}</span></td>
                   <td style={styles.td}>{(trade.positiveTags || []).map(tag => <span key={tag} style={styles.tagPos}>{tag}</span>)}</td>
                   <td style={styles.td}>{(trade.negativeTags || []).map(tag => <span key={tag} style={styles.tagNeg}>{tag}</span>)}</td>
-                  <td style={styles.td}><span style={styles.pill(trade.account || 'Account1')}>{trade.account || '-'}</span></td>
+                  <td style={styles.td}><span style={styles.pill(getAccountLabel(trade))}>{getAccountLabel(trade)}</span></td>
                   <td style={{...styles.td, color: '#F2C94C', letterSpacing: '2px'}}>{renderStars(trade.rating)}</td>
                   <td style={styles.td}><input type="checkbox" checked={trade.win || trade.profitLoss > 0} readOnly style={styles.checkbox}/></td>
                   

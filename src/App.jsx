@@ -136,6 +136,7 @@ export default function App() {
 
   // Prop Firm Challenge
   const [selectedPropAccountId, setSelectedPropAccountId] = useState(null);
+const [propAccounts, setPropAccounts] = useState([]);
 
   const parseTags = (tags) => {
     if (Array.isArray(tags)) return tags;
@@ -215,6 +216,7 @@ export default function App() {
         if (Array.isArray(data) && data.length > 0 && !selectedPropAccountId) {
           setSelectedPropAccountId(data[0].id);
         }
+        setPropAccounts(data);
       })
       .catch(err => console.error('Failed to fetch prop accounts:', err));
   }, [user]);
@@ -830,7 +832,7 @@ export default function App() {
           </div>
         </header>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '30px 40px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 40px' }}>
           <AnimatePresence mode="wait">
             {activeTab === 'home' && (
               <motion.div

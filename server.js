@@ -488,19 +488,37 @@ app.post('/api/trades', verifyToken, authorize('user'), async (req, res) => {
     catch (e) { mysqlCloseTime = null; }
   }
 
+  // Resolve Prop Firm account: accept either internal prop_accounts.id or external account_number
+  let resolvedPropAccountId = null;
+  if (propAccountId) {
+    // Try internal ID first
+    const [propById] = await pool.query('SELECT id FROM prop_accounts WHERE id = ? AND user_id = ?', [propAccountId, req.user.id]);
+    if (propById.length > 0) {
+      resolvedPropAccountId = propById[0].id;
+    } else {
+      // Try external account number
+      const [propByNumber] = await pool.query('SELECT id FROM prop_accounts WHERE account_number = ? AND user_id = ?', [String(propAccountId), req.user.id]);
+      if (propByNumber.length > 0) {
+        resolvedPropAccountId = propByNumber[0].id;
+      } else {
+        return res.status(400).json({ error: 'Invalid or inaccessible Prop Firm account. Verify the account number belongs to you.' });
+      }
+    }
+  }
+
   try {
     const [result] = await pool.query(
       `INSERT INTO trades (symbol, entry_price, exit_price, stop_loss, profit_loss, risk_reward, playbook_id, entry_time, session, direction, followed_plan, rating, mistakes, went_right, entry_window, model, positive_tags, negative_tags, account, be, user_id, prop_account_id, commission, swap, status, floating_pnl, close_time)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      [symbol || 'UNKNOWN', entryPrice || 0, exitPrice || 0, stopLoss || 0, profitLoss || 0, riskReward || 0, playbookId || null, mysqlEntryTime, session || '', direction || '', followedPlan ? 1 : 0, rating || 5, mistakes || '', wentRight || '', entryWindow || '', model || '', Array.isArray(positiveTags) ? positiveTags.join(',') : (positiveTags || ''), Array.isArray(negativeTags) ? negativeTags.join(',') : (negativeTags || ''), account || '', be ? 1 : 0, req.user.id, propAccountId || null, commission || 0, swap || 0, status || 'CLOSED', floatingPnl || 0, mysqlCloseTime]
+      [symbol || 'UNKNOWN', entryPrice || 0, exitPrice || 0, stopLoss || 0, profitLoss || 0, riskReward || 0, playbookId || null, mysqlEntryTime, session || '', direction || '', followedPlan ? 1 : 0, rating || 5, mistakes || '', wentRight || '', entryWindow || '', model || '', Array.isArray(positiveTags) ? positiveTags.join(',') : (positiveTags || ''), Array.isArray(negativeTags) ? negativeTags.join(',') : (negativeTags || ''), account || '', be ? 1 : 0, req.user.id, resolvedPropAccountId, commission || 0, swap || 0, status || 'CLOSED', floatingPnl || 0, mysqlCloseTime]
     );
     const [rows] = await pool.query('SELECT * FROM trades WHERE id = ?', [result.insertId]);
     const savedTrade = mapDBToReact(rows[0]);
 
     // Trigger prop account recalculation if trade belongs to a prop account
-    if (propAccountId) {
+    if (resolvedPropAccountId) {
       try {
-        await fetch(`${process.env.API_URL || 'http://localhost:5000'}/api/prop-accounts/${propAccountId}/recalculate`, {
+        await fetch(`${process.env.API_URL || 'http://localhost:5000'}/api/prop-accounts/${resolvedPropAccountId}/recalculate`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${req.headers.authorization?.split(' ')[1]}` }
         });
@@ -598,22 +616,48 @@ app.put('/api/trades/:id', verifyToken, authorize('user'), async (req, res) => {
     try { mysqlCloseTime = new Date(closeTime).toISOString().slice(0, 19).replace('T', ' '); }
     catch (e) { mysqlCloseTime = null; }
   }
+
+  // Resolve Prop Firm account: accept either internal prop_accounts.id or external account_number
+  let resolvedPropAccountId = null;
+  if (propAccountId !== undefined) {
+    // propAccountId was provided (may be null to clear)
+    if (propAccountId) {
+      // Try internal ID first
+      const [propById] = await pool.query('SELECT id FROM prop_accounts WHERE id = ? AND user_id = ?', [propAccountId, req.user.id]);
+      if (propById.length > 0) {
+        resolvedPropAccountId = propById[0].id;
+      } else {
+        // Try external account number
+        const [propByNumber] = await pool.query('SELECT id FROM prop_accounts WHERE account_number = ? AND user_id = ?', [String(propAccountId), req.user.id]);
+        if (propByNumber.length > 0) {
+          resolvedPropAccountId = propByNumber[0].id;
+        } else {
+          return res.status(400).json({ error: 'Invalid or inaccessible Prop Firm account. Verify the account number belongs to you.' });
+        }
+      }
+    }
+  }
+
   try {
     // Get the old prop_account_id before update
     const [oldTrade] = await pool.query('SELECT prop_account_id FROM trades WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+    if (propAccountId === undefined) {
+      // Not provided - preserve existing association
+      resolvedPropAccountId = oldTrade.length > 0 ? oldTrade[0].prop_account_id : null;
+    }
     const oldPropAccountId = oldTrade.length > 0 ? oldTrade[0].prop_account_id : null;
 
     await pool.query(
       `UPDATE trades SET symbol=?, entry_price=?, exit_price=?, stop_loss=?, profit_loss=?, risk_reward=?, playbook_id=?, entry_time=?, session=?, direction=?, followed_plan=?, rating=?, mistakes=?, went_right=?, entry_window=?, model=?, positive_tags=?, negative_tags=?, account=?, be=?, prop_account_id=?, commission=?, swap=?, status=?, floating_pnl=?, close_time=? WHERE id=? AND user_id=?`,
-      [symbol, entryPrice || 0, exitPrice || 0, stopLoss || 0, profitLoss || 0, riskReward || 0, playbookId || null, mysqlEntryTime, session || '', direction || '', followedPlan ? 1 : 0, rating || 5, mistakes || '', wentRight || '', entryWindow || '', model || '', Array.isArray(positiveTags) ? positiveTags.join(',') : (positiveTags || ''), Array.isArray(negativeTags) ? negativeTags.join(',') : (negativeTags || ''), account || '', be ? 1 : 0, propAccountId || null, commission || 0, swap || 0, status || 'CLOSED', floatingPnl || 0, mysqlCloseTime, req.params.id, req.user.id]
+      [symbol, entryPrice || 0, exitPrice || 0, stopLoss || 0, profitLoss || 0, riskReward || 0, playbookId || null, mysqlEntryTime, session || '', direction || '', followedPlan ? 1 : 0, rating || 5, mistakes || '', wentRight || '', entryWindow || '', model || '', Array.isArray(positiveTags) ? positiveTags.join(',') : (positiveTags || ''), Array.isArray(negativeTags) ? negativeTags.join(',') : (negativeTags || ''), account || '', be ? 1 : 0, resolvedPropAccountId || null, commission || 0, swap || 0, status || 'CLOSED', floatingPnl || 0, mysqlCloseTime, req.params.id, req.user.id]
     );
     const [rows] = await pool.query('SELECT * FROM trades WHERE id = ?', [req.params.id]);
     const savedTrade = mapDBToReact(rows[0]);
 
-    // Trigger prop account recalculation for both old and new prop accounts
+    // Trigger prop account recalculation for old and new prop accounts
     const accountsToRecalc = new Set();
     if (oldPropAccountId) accountsToRecalc.add(oldPropAccountId);
-    if (propAccountId) accountsToRecalc.add(propAccountId);
+    if (resolvedPropAccountId) accountsToRecalc.add(resolvedPropAccountId);
 
     for (const accountId of accountsToRecalc) {
       try {
