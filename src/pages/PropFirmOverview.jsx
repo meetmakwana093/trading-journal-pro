@@ -403,7 +403,7 @@ const PropFirmOverview = ({ trades = [], onRefresh, selectedAccountId, onAccount
     if (!m || !m.account) return null;
 
     const allTrades = trades || [];
-    const accountTrades = allTrades;
+    const accountTrades = allTrades.filter(t => t.propAccountId === m.account.id);
 
     const closedTrades = accountTrades.filter(t => t.status === 'CLOSED');
     const openTrades = accountTrades.filter(t => t.status === 'OPEN');
@@ -732,7 +732,7 @@ const PropFirmOverview = ({ trades = [], onRefresh, selectedAccountId, onAccount
                     </tr>
                   </thead>
                   <tbody>
-                    {(trades || []).slice(0, 10).map((t, i) => (
+                    {(trades || []).filter(t => t.propAccountId === m.account.id).slice(0, 10).map((t, i) => (
                       <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.03)' }}>
                         <td style={{ padding: '10px 12px', color: '#FFF', fontWeight: 600 }}>{t.symbol}</td>
                         <td style={{ padding: '10px 12px', color: t.direction === 'LONG' ? '#00FF88' : '#FF3333' }}>{t.direction}</td>
