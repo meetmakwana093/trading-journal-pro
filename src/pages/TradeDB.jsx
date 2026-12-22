@@ -1,14 +1,13 @@
-import React, { useState, useMemo, useEffect } from 'react'; // ✅ QUICK ADD: added useEffect
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { getToken } from '../auth/authService';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-// ✅ QUICK ADD: two new props -> autoOpenForm, onAutoOpenHandled
 const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUpdateTrade, autoOpenForm, onAutoOpenHandled, propAccounts = [] }) => {
-  
+
   const [showForm, setShowForm] = useState(false);
-  const [editingTradeId, setEditingTradeId] = useState(null); 
+  const [editingTradeId, setEditingTradeId] = useState(null);
 
   const defaultFormState = {
     symbol: 'EURUSD',
@@ -125,7 +124,7 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
   const handleSubmit = (e) => {
     e.preventDefault();
     const dateObj = new Date(formData.date);
-    
+
     const selectedPb = playbooks.find(p => p.id === parseInt(formData.playbookId));
     const finalModelName = selectedPb ? selectedPb.name : formData.model;
 
@@ -169,10 +168,10 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
       onUpdateTrade(tradePayload);
       setEditingTradeId(null);
     } else {
-      onAddTrade(tradePayload); 
+      onAddTrade(tradePayload);
     }
-    
-    setShowForm(false); 
+
+    setShowForm(false);
     setFormData(defaultFormState);
   };
 
@@ -194,43 +193,43 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
   }, [trades]);
 
   const styles = {
-    container: { backgroundColor: '#191919', color: '#E0E0E0', minHeight: '100vh', padding: '20px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' },
-    title: { fontSize: '24px', fontWeight: 'bold', color: '#FFFFFF', margin: 0 },
-    addButton: { backgroundColor: '#2D9CDB', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', transition: 'background 0.2s' },
-    formContainer: { backgroundColor: '#262626', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '20px', marginBottom: '20px' },
-    formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '15px' },
-    inputGroup: { display: 'flex', flexDirection: 'column', gap: '5px' },
-    label: { fontSize: '12px', color: '#9B9A97', fontWeight: 'bold', textTransform: 'uppercase' },
-    input: { backgroundColor: '#191919', border: '1px solid rgba(255,255,255,0.1)', color: '#FFFFFF', padding: '8px 12px', borderRadius: '4px', fontSize: '14px', outline: 'none' },
-    checkboxGroup: { display: 'flex', alignItems: 'center', gap: '8px', height: '100%', paddingTop: '15px' },
-    submitButton: { backgroundColor: editingTradeId ? '#2D9CDB' : '#219653', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold', marginTop: '20px', width: '100%' },
-    tableWrapper: { overflowX: 'auto', paddingBottom: '20px' },
-    table: { width: '100%', minWidth: '1700px', borderCollapse: 'collapse', fontSize: '14px' },
-    th: { textAlign: 'left', padding: '12px 16px', color: '#9B9A97', fontWeight: '500', borderBottom: '1px solid rgba(255,255,255,0.1)', whiteSpace: 'nowrap' },
-    td: { padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,0.05)', whiteSpace: 'nowrap' },
-    editBtn: { backgroundColor: 'transparent', color: '#2D9CDB', border: '1px solid rgba(45, 156, 219, 0.4)', borderRadius: '4px', cursor: 'pointer', padding: '4px 8px', fontSize: '12px', transition: 'all 0.2s', marginRight: '8px' },
-    deleteBtn: { backgroundColor: 'transparent', color: '#EB5757', border: '1px solid rgba(235, 87, 87, 0.4)', borderRadius: '4px', cursor: 'pointer', padding: '4px 8px', fontSize: '12px', transition: 'all 0.2s' },
+    container: { backgroundColor: '#0d0c0b', color: '#f0f0f0', minHeight: '100vh', padding: '32px', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' },
+    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' },
+    title: { fontSize: '28px', fontWeight: 600, color: '#f0f0f0', margin: 0 },
+    addButton: { backgroundColor: '#c9a84c', color: '#0d0d0d', border: 'none', padding: '12px 24px', borderRadius: '12px', cursor: 'pointer', fontWeight: 600, transition: 'background 0.2s', marginBottom: '32px' },
+    formContainer: { backgroundColor: '#1a1817', border: '1px solid rgba(255,255,255,0.04)', borderRadius: '16px', padding: '32px', marginBottom: '32px' },
+    formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px' },
+    inputGroup: { display: 'flex', flexDirection: 'column', gap: '8px' },
+    label: { fontSize: '11px', color: '#7a7a7a', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.08em' },
+    input: { backgroundColor: '#12110f', border: '1px solid rgba(255,255,255,0.04)', color: '#f0f0f0', padding: '12px 16px', borderRadius: '12px', fontSize: '14px', outline: 'none', width: '100%' },
+    checkboxGroup: { display: 'flex', alignItems: 'center', gap: '12px', height: '100%', paddingTop: '15px' },
+    submitButton: { backgroundColor: editingTradeId ? '#c9a84c' : '#28c849', color: editingTradeId ? '#0d0d0d' : '#0d0d0d', border: 'none', padding: '16px 32px', borderRadius: '12px', cursor: 'pointer', fontWeight: 600, width: '100%', marginTop: '24px' },
+    tableWrapper: { overflowX: 'auto', paddingBottom: '32px' },
+    table: { width: '100%', borderCollapse: 'collapse', fontSize: '14px' },
+    th: { textAlign: 'left', padding: '14px 16px', color: '#7a7a7a', fontWeight: 500, borderBottom: '1px solid rgba(255,255,255,0.03)', whiteSpace: 'nowrap' },
+    td: { padding: '14px 16px', borderBottom: '1px solid rgba(255,255,255,0.02)', whiteSpace: 'nowrap' },
+    editBtn: { backgroundColor: 'transparent', color: '#c9a84c', border: '1px solid rgba(201,168,76,0.3)', borderRadius: '8px', cursor: 'pointer', padding: '6px 12px', fontSize: '12px', transition: 'all 0.2s', marginRight: '8px' },
+    deleteBtn: { backgroundColor: 'transparent', color: '#e03e3e', border: '1px solid rgba(224,62,62,0.3)', borderRadius: '8px', cursor: 'pointer', padding: '6px 12px', fontSize: '12px', transition: 'all 0.2s' },
     pill: (type) => {
-      const base = { padding: '2px 6px', borderRadius: '3px', fontSize: '13px', display: 'inline-block' };
+      const base = { padding: '2px 8px', borderRadius: '6px', fontSize: '12px', display: 'inline-block' };
       switch(type) {
-        case 'SHORT': return { ...base, backgroundColor: 'rgba(235, 87, 87, 0.2)', color: '#EB5757' };
-        case 'LONG': return { ...base, backgroundColor: 'rgba(33, 150, 83, 0.2)', color: '#219653' };
-        case 'London': return { ...base, backgroundColor: 'rgba(39, 174, 96, 0.15)', color: '#27AE60' };
-        case 'New York': return { ...base, backgroundColor: 'rgba(45, 156, 219, 0.15)', color: '#2D9CDB' };
-        case 'Asian': return { ...base, backgroundColor: 'rgba(242, 153, 74, 0.15)', color: '#F2994A' };
-        case 'Account1': return { ...base, backgroundColor: 'rgba(155, 154, 151, 0.2)', color: '#9B9A97' };
-        case 'Account2': return { ...base, backgroundColor: 'rgba(155, 89, 182, 0.2)', color: '#9B59B6' };
-        case 'Window': return { ...base, backgroundColor: 'rgba(45, 156, 219, 0.2)', color: '#2D9CDB' };
-        case 'Model': return { ...base, backgroundColor: 'rgba(130, 130, 130, 0.2)', color: '#BDBDBD' };
+        case 'SHORT': return { ...base, backgroundColor: 'rgba(224,62,62,0.15)', color: '#e03e3e' };
+        case 'LONG': return { ...base, backgroundColor: 'rgba(40,200,73,0.15)', color: '#28c849' };
+        case 'London': return { ...base, backgroundColor: 'rgba(39, 174, 96, 0.1)', color: '#27AE60' };
+        case 'New York': return { ...base, backgroundColor: 'rgba(201,168,76,0.1)', color: '#c9a84c' };
+        case 'Asian': return { ...base, backgroundColor: 'rgba(242, 153, 74, 0.1)', color: '#F2994A' };
+        case 'Account1': return { ...base, backgroundColor: 'rgba(122,120,118,0.1)', color: '#7a7a7a' };
+        case 'Account2': return { ...base, backgroundColor: 'rgba(156,107,172,0.1)', color: '#9c6bac' };
+        case 'Window': return { ...base, backgroundColor: 'rgba(201,168,76,0.1)', color: '#c9a84c' };
+        case 'Model': return { ...base, backgroundColor: 'rgba(160,160,160,0.1)', color: '#a0a0a0' };
         default: return base;
       }
     },
-    tagPos: { padding: '2px 6px', borderRadius: '3px', fontSize: '12px', display: 'inline-block', marginRight: '4px', border: '1px solid rgba(33, 150, 83, 0.4)', color: '#219653', backgroundColor: 'rgba(33, 150, 83, 0.1)' },
-    tagNeg: { padding: '2px 6px', borderRadius: '3px', fontSize: '12px', display: 'inline-block', marginRight: '4px', border: '1px solid rgba(235, 87, 87, 0.4)', color: '#EB5757', backgroundColor: 'rgba(235, 87, 87, 0.1)' },
-    checkbox: { accentColor: '#2D9CDB', cursor: 'pointer', width: '16px', height: '16px' },
-    footerRow: { fontWeight: 'bold', color: '#9B9A97' },
-    emptyState: { textAlign: 'center', padding: '40px', color: '#9B9A97', fontStyle: 'italic' }
+    tagPos: { padding: '2px 8px', borderRadius: '6px', fontSize: '12px', display: 'inline-block', marginRight: '6px', border: '1px solid rgba(40,200,73,0.3)', color: '#28c849', backgroundColor: 'rgba(40,200,73,0.08)' },
+    tagNeg: { padding: '2px 8px', borderRadius: '6px', fontSize: '12px', display: 'inline-block', marginRight: '6px', border: '1px solid rgba(224,62,62,0.3)', color: '#e03e3e', backgroundColor: 'rgba(224,62,62,0.08)' },
+    checkbox: { accentColor: '#c9a84c', cursor: 'pointer', width: '20px', height: '20px' },
+    footerRow: { fontWeight: 'bold', color: '#7a7a7a' },
+    emptyState: { textAlign: 'center', padding: '60px', color: '#7a7a7a', fontStyle: 'italic' }
   };
 
   const renderStars = (rating) => '★'.repeat(rating || 5) + '☆'.repeat(5 - (rating || 5));
@@ -263,19 +262,19 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
 
       <AnimatePresence>
         {showForm && (
-          <motion.form 
-            initial={{ opacity: 0, height: 0, overflow: 'hidden' }} 
-            animate={{ opacity: 1, height: 'auto' }} 
-            exit={{ opacity: 0, height: 0 }}
+          <motion.form
+            initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: '0' }}
             style={styles.formContainer}
             onSubmit={handleSubmit}
           >
             {editingTradeId && (
-              <div style={{ color: '#2D9CDB', fontWeight: 'bold', marginBottom: '15px', borderBottom: '1px solid rgba(45, 156, 219, 0.2)', paddingBottom: '10px' }}>
+              <div style={{ color: '#c9a84c', fontWeight: 'bold', marginBottom: '20px', borderBottom: '1px solid rgba(201,168,76,0.1)', paddingBottom: '10px' }}>
                 ✏️ Editing Trade Record
               </div>
             )}
-            
+
             <div style={styles.formGrid}>
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Symbol / Pair</label>
@@ -300,7 +299,7 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
                   <option>SHORT</option>
                 </select>
               </div>
-              
+
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Entry Price</label>
                 <input style={styles.input} type="number" step="any" name="entryPrice" placeholder="e.g. 45000.5" value={formData.entryPrice} onChange={handleChange} />
@@ -316,7 +315,7 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
 
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Est. R-Multiple</label>
-                <div style={{ ...styles.input, color: calculatedRR >= 0 ? '#219653' : '#EB5757', fontWeight: 'bold' }}>
+                <div style={{ ...styles.input, color: calculatedRR >= 0 ? '#28c849' : '#e03e3e', fontWeight: 'bold' }}>
                   {calculatedRR}R
                 </div>
               </div>
@@ -345,7 +344,7 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
                 <label style={styles.label}>Entry Window</label>
                 <input style={styles.input} type="text" name="entryWindow" placeholder="e.g., 9-10am" value={formData.entryWindow} onChange={handleChange} />
               </div>
-              
+
               <div style={styles.inputGroup}>
                 <label style={styles.label}>Positive Tags</label>
                 <input style={styles.input} type="text" name="positiveTags" placeholder="patient, good entry..." value={formData.positiveTags} onChange={handleChange} />
@@ -419,59 +418,58 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
         <table style={styles.table}>
           <thead>
             <tr>
-              <th style={styles.th}>📄 Name</th>
-              <th style={styles.th}>📅 Date</th>
-              <th style={styles.th}>📈 Pairs</th>
-              <th style={styles.th}>⏳ Session</th>
-              <th style={styles.th}>↕️ Direction</th>
-              
-              <th style={styles.th}>🎯 Entry</th>
-              <th style={styles.th}>🛡️ SL</th>
-              <th style={styles.th}>🏁 Exit</th>
-              <th style={styles.th}>⚖️ R:R</th>
-              <th style={styles.th}>💵 P/L</th>
-              <th style={styles.th}>🎯 Model</th>
+              <th style={styles.th}>#</th>
+              <th style={styles.th}>Date</th>
+              <th style={styles.th}>Pairs</th>
+              <th style={styles.th}>Session</th>
+              <th style={styles.th}>Direction</th>
 
-              <th style={styles.th}>☑️ Plan</th>
-              <th style={styles.th}>☑️ BE</th>
-              <th style={styles.th}>🕒 Window</th>
-              <th style={styles.th}>➕ Pos tags</th>
-              <th style={styles.th}>➖ Neg tags</th>
-              <th style={styles.th}>💼 Acc</th>
-              <th style={styles.th}>⭐ Rate</th>
-              <th style={styles.th}>🏆 WIN</th>
-              <th style={styles.th}>⚙️ Action</th>
+              <th style={styles.th}>Entry</th>
+              <th style={styles.th}>SL</th>
+              <th style={styles.th}>Exit</th>
+              <th style={styles.th}>R:R</th>
+              <th style={styles.th}>P/L</th>
+              <th style={styles.th}>Model</th>
+
+              <th style={styles.th}>Plan</th>
+              <th style={styles.th}>BE</th>
+              <th style={styles.th}>Window</th>
+              <th style={styles.th}>Pos tags</th>
+              <th style={styles.th}>Neg tags</th>
+              <th style={styles.th}>Account</th>
+              <th style={styles.th}>Rating</th>
+              <th style={styles.th}>WIN</th>
+              <th style={styles.th}>Action</th>
             </tr>
           </thead>
           <tbody>
             {!trades || trades.length === 0 ? (
               <tr>
-                <td colSpan={20} style={styles.emptyState}>
+                <td colSpan={21} style={styles.emptyState}>
                   No trades logged yet. Click "Add Manual Trade" to start journaling!
                 </td>
               </tr>
             ) : (
               trades.map((trade, index) => (
                 <tr key={trade.id}>
-                  <td style={styles.td}><strong>{trades.length - index}</strong></td>
+                  <td style={styles.td}>{trades.length - index}</td>
                   <td style={styles.td}>{trade.formattedDate || (trade.entryTime ? new Date(trade.entryTime).toLocaleDateString() : '')}</td>
                   <td style={styles.td}><strong>{trade.symbol}</strong></td>
                   <td style={styles.td}><span style={styles.pill(trade.session || 'New York')}>{trade.session || 'N/A'}</span></td>
                   <td style={styles.td}><span style={styles.pill(trade.direction || (trade.profitLoss > 0 ? 'LONG' : 'SHORT'))}>{trade.direction || '-'}</span></td>
-                  
-                  {/* 🟢 FIXED: Safe Rendering logic so it never prints undefined */}
+
                   <td style={styles.td}>{trade.entryPrice ? trade.entryPrice : '-'}</td>
                   <td style={styles.td}>{trade.stopLoss ? trade.stopLoss : '-'}</td>
                   <td style={styles.td}>{trade.exitPrice ? trade.exitPrice : '-'}</td>
-                  
-                  <td style={{...styles.td, color: trade.riskReward > 0 ? '#219653' : trade.riskReward < 0 ? '#EB5757' : '#9B9A97', fontWeight: 'bold'}}>
+
+                  <td style={{...styles.td, color: trade.riskReward > 0 ? '#28c849' : trade.riskReward < 0 ? '#e03e3e' : '#7a7a7a', fontWeight: 'bold'}}>
                     {trade.riskReward ? `${trade.riskReward}R` : '-'}
                   </td>
 
-                  <td style={{...styles.td, color: trade.profitLoss > 0 ? '#219653' : '#EB5757', fontWeight: 'bold'}}>
-                    ${trade.profitLoss}
+                  <td style={{...styles.td, color: trade.profitLoss > 0 ? '#28c849' : '#e03e3e', fontWeight: 'bold'}}>
+                    {trade.profitLoss}
                   </td>
-                  
+
                   <td style={styles.td}><span style={styles.pill('Model')}>{trade.model || 'Manual'}</span></td>
 
                   <td style={styles.td}><input type="checkbox" checked={trade.followedPlan !== false} readOnly style={styles.checkbox}/></td>
@@ -480,9 +478,9 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
                   <td style={styles.td}>{(trade.positiveTags || []).map(tag => <span key={tag} style={styles.tagPos}>{tag}</span>)}</td>
                   <td style={styles.td}>{(trade.negativeTags || []).map(tag => <span key={tag} style={styles.tagNeg}>{tag}</span>)}</td>
                   <td style={styles.td}><span style={styles.pill(getAccountLabel(trade))}>{getAccountLabel(trade)}</span></td>
-                  <td style={{...styles.td, color: '#F2C94C', letterSpacing: '2px'}}>{renderStars(trade.rating)}</td>
-                  <td style={styles.td}><input type="checkbox" checked={trade.win || trade.profitLoss > 0} readOnly style={styles.checkbox}/></td>
-                  
+                  <td style={{...styles.td, color: '#f2c94c', letterSpacing: '2px'}}>{renderStars(trade.rating)}</td>
+                  <td style={{...styles.td, color: '#7a7a7a'}}><input type="checkbox" checked={trade.win || trade.profitLoss > 0} readOnly style={styles.checkbox}/></td>
+
                   <td style={styles.td}>
                     <button style={styles.editBtn} onClick={() => handleEditClick(trade)}>Edit</button>
                     <button style={styles.deleteBtn} onClick={() => onDeleteTrade(trade.id)}>Delete</button>
@@ -490,17 +488,17 @@ const TradesDB = ({ trades = [], playbooks = [], onAddTrade, onDeleteTrade, onUp
                 </tr>
               ))
             )}
-            
+
             {trades && trades.length > 0 && (
               <tr style={styles.footerRow}>
-                <td style={{ ...styles.td, textAlign: 'right', paddingRight: '16px' }} colSpan={8}>SUM / AVG</td>
-                <td style={{...styles.td, color: '#FFFFFF'}}>{summary.avgRR}R</td>
-                <td style={{...styles.td, color: '#FFFFFF'}}>${summary.totalPnL}</td>
+                <td style={{ ...styles.td, textAlign: 'right', paddingRight: '24px' }} colSpan={11}>SUM / AVG</td>
+                <td style={{...styles.td, color: '#f0f0f0'}}>{summary.avgRR}R</td>
+                <td style={{...styles.td, color: '#f0f0f0'}}>${summary.totalPnL}</td>
                 <td style={styles.td} colSpan={1}></td>
-                <td style={{...styles.td, color: '#FFFFFF'}}>{summary.planPercent}%</td>
+                <td style={{...styles.td, color: '#7a7a7a'}}>{summary.planPercent}%</td>
                 <td style={styles.td} colSpan={5}></td>
-                <td style={{...styles.td, color: '#FFFFFF'}}>{summary.avgRating}</td>
-                <td style={{...styles.td, color: '#FFFFFF'}}>{summary.winRate}%</td>
+                <td style={{...styles.td, color: '#f0f0f0'}}>{summary.avgRating}</td>
+                <td style={{...styles.td, color: '#7a7a7a'}}>{summary.winRate}%</td>
                 <td style={styles.td}></td>
               </tr>
             )}

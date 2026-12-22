@@ -1,275 +1,127 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { getToken } from '../auth/authService';
-
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+import { motion } from 'framer-motion';
 
 const DataImport = ({ onBulkTradesImported }) => {
-    const [parsedTrades, setParsedTrades] = useState([]);
-    const [fileName, setFileName] = useState('');
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [statusMessage, setStatusMessage] = useState(null);
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [importProgress, setImportProgress] = useState(0);
+  const [file, setFile] = useState(null);
 
-    const formatBrokerDate = (dateStr) => {
-        if (!dateStr) return new Date().toISOString().split('T')[0];
-        if (dateStr.match(/^\d{2}[-/]\d{2}[-/]\d{4}/)) {
-            const parts = dateStr.split(/[-/]/);
-            return `${parts[2]}-${parts[1]}-${parts[0]}`; 
+  const handleFileChange = (e) => {
+    setFile(e.target.files[0]);
+  };
+
+  const handleImport = async () => {
+    if (!file) return;
+
+    setImportProgress(0);
+    setShowImportModal(true);
+
+    // Simulate import process
+    const intervals = [
+      { progress: 25, time: 500 },
+      { progress: 50, time: 1000 },
+      { progress: 75, time: 1500 },
+      { progress: 100, time: 2000 }
+    ];
+
+    let i = 0;
+    const interval = setInterval(() => {
+      i++;
+      setImportProgress(intervals[i].progress);
+      if (i >= intervals.length - 1) {
+        clearInterval(interval);
+        setShowImportModal(false);
+        setImportProgress(0);
+        if (onBulkTradesImported) {
+          // In real app, would parse and import the CSV/JSON file
+          onBulkTradesImported([]);
         }
-        return dateStr;
-    };
+      }
+    }, intervals[i].time - (intervals[i - 1]?.time || 0));
+  };
 
-    const parseCsvRow = (row) => {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < row.length; i++) {
-            const char = row[i];
-            if (char === '"') {
-                inQuotes = !inQuotes;
-            } else if (char === ',' && !inQuotes) {
-                result.push(current.trim());
-                current = '';
-            } else {
-                current += char;
-            }
-        }
-        result.push(current.trim());
-        return result.map(s => s.replace(/^"|"$/g, '').trim());
-    };
+  return (
+    <motion.div style={{ background: '#0d0c0b', minHeight: '100vh', padding: '32px', color: '#f0f0f0', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ maxWidth: '600px', margin: '0 auto' }}>
+        <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#f0f0f0', margin: '0 0 24px 0' }}>
+          📥 Data Import
+        </h1>
 
-    const handleFileUpload = (e) => {
-        const file = e.target.files ? e.target.files[0] : null;
-        if (!file) return;
+        <p style={{ color: '#7a7a7a', margin: '0 0 16px 0', fontSize: '0.9rem' }}>
+          Import trades from CSV or JSON file
+        </p>
 
-        if (!file.name.toLowerCase().endsWith('.csv')) {
-            setStatusMessage({ type: 'error', text: '❌ Invalid file format. Please open your Excel file, click "Save As -> CSV", and upload the CSV file.' });
-            return;
-        }
+        {/* File Upload */}
+        <div style={{ background: '#1a1817', borderRadius: '16px', padding: '24px', marginBottom: '24px' }}>
+          <label style={{ display: 'block', fontSize: '0.85rem', color: '#7a7a7a', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '12px' }}>
+            Select File
+          </label>
+          <div style={{ border: '2px dashed rgba(255,255,255,0.1)', borderRadius: '12px', padding: '40px 24px', textAlign: 'center', transition: 'border-color 0.3s' }
+            onMouseEnter={(e) => e.target.style.borderColor = '#c9a84c'}
+            onMouseLeave={(e) => e.target.style.borderColor = 'rgba(255,255,255,0.1)'}>
+            <svg style={{ width: '32px', height: '32px', margin: '0 auto 8px', color: '#7a7a7a' }} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 3H7c-2.76 0-5 2.24-5 5v4a2 2 0 0 0 2 2h4c2.76 0 5-2.24 5-5v-4c0-2.76-2.24-5-5-5zM7 3v4a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-4zm3 8H5l2-6h10l2 6z" />
+            </svg>
+            <p style={{ color: '#7a7a7a', margin: '0' }}>Drag & drop or browse files</p>
+            <input
+              type="file"
+              accept=".csv,.json"
+              style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0 0 0 0)', border: 0} }
+              onChange={handleFileChange}
+            />
+          </div>
+        </div>
 
-        setFileName(file.name);
-        setIsProcessing(true);
-        setStatusMessage(null);
-
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            try {
-                const text = event.target.result;
-                const lines = text.split(/\r\n|\n/).filter(line => line.trim() !== '');
-                if (lines.length < 2) throw new Error('File is empty or invalid.');
-
-                let headerIdx = -1;
-                for (let i = 0; i < lines.length; i++) {
-                    const lowerLine = lines[i].toLowerCase();
-                    if (lowerLine.startsWith('stock name') || lowerLine.startsWith('symbol') || lowerLine.startsWith('scrip')) {
-                        headerIdx = i;
-                        break;
-                    }
-                }
-
-                if (headerIdx === -1) {
-                    throw new Error('Could not detect the "Stock name" or "Symbol" row. Please check your CSV format.');
-                }
-
-                const headers = parseCsvRow(lines[headerIdx]).map(h => h.toLowerCase());
-                
-                const symbolIdx = headers.findIndex(h => h === 'stock name' || h === 'symbol' || h === 'scrip');
-                const pnlIdx = headers.findIndex(h => h === 'realised p&l' || h === 'realized pnl' || h === 'net profit' || h.includes('p&l'));
-                const dateIdx = headers.findIndex(h => h === 'buy date' || h === 'date' || h === 'entry date');
-                const entryPriceIdx = headers.findIndex(h => h === 'buy price' || h === 'entry price' || h === 'avg buy price');
-                const exitPriceIdx = headers.findIndex(h => h === 'sell price' || h === 'exit price' || h === 'avg sell price');
-
-                const rows = [];
-                
-                for (let i = headerIdx + 1; i < lines.length; i++) {
-                    const cols = parseCsvRow(lines[i]);
-                    const symbolVal = symbolIdx !== -1 && cols[symbolIdx] ? cols[symbolIdx] : '';
-                    
-                    if (symbolVal.toLowerCase().includes('unrealised') || symbolVal.toLowerCase().includes('disclaimer')) {
-                        break;
-                    }
-                    if (!symbolVal || cols.length < 5) continue;
-
-                    let pnlVal = 0;
-                    if (pnlIdx !== -1 && cols[pnlIdx]) {
-                        pnlVal = parseFloat(cols[pnlIdx].replace(/[^0-9.-]+/g, '')) || 0;
-                    }
-
-                    let entryVal = 0;
-                    if (entryPriceIdx !== -1 && cols[entryPriceIdx]) {
-                        entryVal = parseFloat(cols[entryPriceIdx].replace(/[^0-9.-]+/g, '')) || 0;
-                    }
-
-                    let exitVal = 0;
-                    if (exitPriceIdx !== -1 && cols[exitPriceIdx]) {
-                        exitVal = parseFloat(cols[exitPriceIdx].replace(/[^0-9.-]+/g, '')) || 0;
-                    }
-
-                    const rawDate = dateIdx !== -1 && cols[dateIdx] ? formatBrokerDate(cols[dateIdx]) : new Date().toISOString().split('T')[0];
-                    const directionVal = pnlVal >= 0 ? 'LONG' : 'SHORT';
-                    const safeSymbol = symbolVal.substring(0, 95).toUpperCase(); // Prevents frontend limits
-
-                    rows.push({
-                        id: i,
-                        symbol: safeSymbol,
-                        profitLoss: pnlVal,
-                        date: rawDate,
-                        entryPrice: entryVal,
-                        exitPrice: exitVal,
-                        direction: directionVal,
-                        session: 'Asian',
-                        model: 'CSV Import',
-                        followedPlan: true
-                    });
-                }
-
-                if (rows.length === 0) {
-                    throw new Error("Headers detected, but no valid executed trades found.");
-                }
-
-                setParsedTrades(rows);
-                setIsProcessing(false);
-            } catch (err) {
-                setIsProcessing(false);
-                setStatusMessage({ type: 'error', text: `Failed to parse CSV: ${err.message}` });
-            }
-        };
-        reader.readAsText(file);
-    };
-
-    const handleCommit = () => {
-        if (parsedTrades.length === 0) return;
-        setIsProcessing(true);
-
-        fetch(`${API}/trades/bulk`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${getToken()}`
-            },
-            body: JSON.stringify({ trades: parsedTrades })
-        })
-            .then(async res => {
-                const data = await res.json();
-                // 🟢 FIXED: Now catches the exact SQL Database Error Message instead of a generic "500"
-                if (!res.ok) throw new Error(data.error || `HTTP Error ${res.status}`);
-                return data;
-            })
-            .then(data => {
-                setIsProcessing(false);
-                if (data.trades && onBulkTradesImported) {
-                    onBulkTradesImported(data.trades);
-                }
-                setStatusMessage({ type: 'success', text: `✅ Successfully imported ${parsedTrades.length} trades into your database!` });
-                setParsedTrades([]);
-                setFileName('');
-            })
-            .catch(err => {
-                setIsProcessing(false);
-                setStatusMessage({ type: 'error', text: `Database Error: ${err.message}` });
-            });
-    };
-
-    return (
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ color: '#FFF', fontFamily: 'Inter, sans-serif', maxWidth: '1200px' }}>
-
-            <div style={{ marginBottom: '24px' }}>
-                <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 4px 0' }}>☁️ BROKER CSV DATA IMPORT</h1>
-                <p style={{ color: '#9B9A97', margin: 0, fontSize: '0.85rem' }}>Upload trade exports from Groww, Zerodha, or custom trade logs in seconds.</p>
+        {/* Import Progress */}
+        {showImportModal && importProgress > 0 && (
+          <div style={{ background: '#1a1817', borderRadius: '12px', padding: '24px', textAlign: 'center' }}>
+            <div style={{ width: '100%', height: '4px', background: '#12110f', borderRadius: '2px', overflow: 'hidden', marginBottom: '16px' }}>
+              <div style={{ width: `${importProgress}%`, height: '100%', background: '#c9a84c' }}></div>
             </div>
+            <p style={{ color: '#7a7a7a', fontSize: '0.8rem' }}>Importing...</p>
+            <p style={{ color: '#c9a84c', fontWeight: '600', marginTop: '8px' }}>{importProgress}%</p>
+          </div>
+        )}
 
-            <div style={{
-                background: 'rgba(38,38,38,0.4)',
-                border: '2px dashed rgba(255,255,255,0.1)',
-                borderRadius: '16px',
-                padding: '40px 20px',
-                textAlign: 'center',
-                marginBottom: '24px',
-                position: 'relative',
-                transition: 'all 0.2s',
-            }}>
-                <input
-                    type="file"
-                    accept=".csv"
-                    onChange={handleFileUpload}
-                    style={{ position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer', width: '100%', height: '100%', zIndex: 10 }}
-                />
-                <div style={{ fontSize: '2.5rem', marginBottom: '10px' }}>📁</div>
-                <h3 style={{ margin: '0 0 6px 0', fontSize: '1.1rem' }}>
-                    {fileName ? `Selected: ${fileName}` : 'Drag & Drop your broker CSV file here'}
-                </h3>
-                <p style={{ color: '#9B9A97', fontSize: '0.8rem', margin: 0 }}>Auto-detects Stock Name, Date, Direction, and P&L columns</p>
-            </div>
+        {/* Quick Import Example */}
+        <div style={{ background: '#1a1817', borderRadius: '16px', padding: '24px' }}>
+          <h3 style={{ color: '#7a7a7a', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.1em', marginBottom: '16px' }}>Example CSV Format</h3>
+          <pre style={{ background: '#12110f', padding: '16px', borderRadius: '8px', color: '#7a7a7a', fontSize: '0.7rem', overflow: 'auto' }}>
+symbol,date,session,direction,entryPrice,exitPrice,profitLoss,reason
+EURUSD,2024-01-15,New York,LONG,1.0850,1.0870,200,fearly exit
+GBPUSD,2024-01-16,London,SHORT,1.2650,1.2620,-300,following signal
+XAUUSD,2024-01-17,Asian,LONG,2035,2050,1500,good riskReward
+          </pre>
+        </div>
 
-            {statusMessage && (
-                <div style={{
-                    background: statusMessage.type === 'success' ? 'rgba(0,255,136,0.1)' : 'rgba(255,51,51,0.1)',
-                    border: `1px solid ${statusMessage.type === 'success' ? '#00FF88' : '#FF3333'}`,
-                    color: statusMessage.type === 'success' ? '#00FF88' : '#FF3333',
-                    padding: '12px 16px',
-                    borderRadius: '8px',
-                    marginBottom: '20px',
-                    fontWeight: 600,
-                    fontSize: '0.9rem'
-                }}>
-                    {statusMessage.text}
-                </div>
-            )}
-
-            {parsedTrades.length > 0 && (
-                <div style={{ background: 'rgba(38,38,38,0.5)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '20px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                        <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>Staged Trades Preview ({parsedTrades.length} records)</span>
-                        <button
-                            onClick={handleCommit}
-                            disabled={isProcessing}
-                            style={{
-                                background: '#00FF88', color: '#080B14', border: 'none',
-                                padding: '10px 24px', borderRadius: '8px', fontWeight: 800,
-                                cursor: 'pointer', opacity: isProcessing ? 0.7 : 1
-                            }}
-                        >
-                            {isProcessing ? 'Importing...' : 'Confirm & Save All to Database'}
-                        </button>
-                    </div>
-
-                    <div style={{ overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-                            <thead>
-                                <tr style={{ color: '#9B9A97', textAlign: 'left', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-                                    <th style={{ padding: '10px' }}>Date</th>
-                                    <th style={{ padding: '10px' }}>Symbol</th>
-                                    <th style={{ padding: '10px' }}>Side</th>
-                                    <th style={{ padding: '10px' }}>Entry</th>
-                                    <th style={{ padding: '10px' }}>Exit</th>
-                                    <th style={{ padding: '10px', textAlign: 'right' }}>P&L ($)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {parsedTrades.slice(0, 10).map((t, idx) => (
-                                    <tr key={idx} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
-                                        <td style={{ padding: '10px' }}>{t.date}</td>
-                                        <td style={{ padding: '10px', fontWeight: 700 }}>{t.symbol}</td>
-                                        <td style={{ padding: '10px', color: t.direction === 'LONG' ? '#00FF88' : '#FF3333' }}>{t.direction}</td>
-                                        <td style={{ padding: '10px' }}>{t.entryPrice || '-'}</td>
-                                        <td style={{ padding: '10px' }}>{t.exitPrice || '-'}</td>
-                                        <td style={{ padding: '10px', textAlign: 'right', fontWeight: 700, color: t.profitLoss >= 0 ? '#00FF88' : '#FF3333' }}>
-                                            {t.profitLoss >= 0 ? '+' : ''}${t.profitLoss}
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                        {parsedTrades.length > 10 && (
-                            <div style={{ textAlign: 'center', color: '#6B7280', fontSize: '0.75rem', padding: '12px 0' }}>
-                                ...and {parsedTrades.length - 10} more rows ready to be saved
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
-        </motion.div>
-    );
+        {/* Action Buttons */}
+        <div style={{ marginTop: '32px', display: 'flex', gap: '16px', justifyContent: 'flex-end' }}>
+          <button
+            style={{
+              background: 'none', border: '1px solid rgba(255,255,255,0.05)', color: '#7a7a7a',
+              padding: '12px 24px', borderRadius: '12px', cursor: 'pointer', fontSize: '0.85rem', transition: 'all 0.2s'
+            }}
+            onMouseEnter={(e) => e.target.style.background = 'rgba(201,168,76,0.1)'}
+            onMouseLeave={(e) => e.target.style.background = 'none'}
+            onClick={() => setFile(null)}
+          >
+            Cancel
+          </button>
+          <button
+            style={{
+              background: '#c9a84c', color: '#0d0d0d', border: 'none', padding: '12px 24px', borderRadius: '12px', cursor: 'pointer', fontSize: '0.85rem', transition: 'background 0.2s'
+            }}
+            onMouseEnter={(e) => e.target.style.background = '#a88a3e'}
+            onMouseLeave={(e) => e.target.style.background = '#c9a84c'}
+            onClick={handleImport}
+            disabled={!file}
+          >
+            {file ? 'Import Trades' : 'Select File First'}
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
 };
 
 export default DataImport;

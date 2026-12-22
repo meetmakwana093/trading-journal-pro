@@ -12,29 +12,13 @@ import {
   Clock, Brain, Zap, Activity, FileText, Search
 } from 'lucide-react';
 
-import ReviewPage from './pages/ReviewPage';
-import MilestonesPage from './pages/MilestonesPage';
-import Analytics from './pages/Analytics.jsx';
-import MissedTradeDB from './pages/MissedTradeDB.jsx';
-import TradesDB from './pages/TradeDB.jsx';
-import Playbook from './pages/Playbook.jsx';
-import ChartGallery from './pages/ChartGallery.jsx';
-import DailyPrep from './pages/DailyPrep.jsx';
-import EconomicCalendar from './pages/EconomicCalendar.jsx';
-import AICoach from './pages/AICoach.jsx';
-import DataImport from './pages/DataImport.jsx';
-import Settings from './pages/Settings.jsx';
-import LoginPage from './pages/LoginPage';
-import PropFirmOverview from './pages/PropFirmOverview.jsx';
-import RiskDrawdown from './pages/RiskDrawdown.jsx';
-import PerformanceAnalytics from './pages/PerformanceAnalytics.jsx';
-import PayoutTracker from './pages/PayoutTracker.jsx';
-import ChallengeSettings from './pages/ChallengeSettings.jsx';
-
-import { getUser, getToken, saveAuth, logout } from './auth/authService';
 import './App.css';
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const parseTags = (tags) => {
+  if (Array.isArray(tags)) return tags;
+  if (typeof tags === 'string' && tags.trim() !== '') return tags.split(',').map(t => t.trim());
+  return [];
+};
 
 const sidebarGroups = [
   {
@@ -87,184 +71,7 @@ const sidebarGroups = [
   }
 ];
 
-const parseTags = (tags) => {
-  if (Array.isArray(tags)) return tags;
-  if (typeof tags === 'string' && tags.trim() !== '') return tags.split(',').map(t => t.trim());
-  return [];
-};
-
-const formatTradeData = (data) => ({
-  id: data.id,
-  symbol: data.symbol,
-  entryPrice: parseFloat(data.entryPrice !== undefined ? data.entryPrice : data.entry_price) || 0,
-  exitPrice: parseFloat(data.exitPrice !== undefined ? data.exitPrice : data.exit_price) || 0,
-  stopLoss: parseFloat(data.stopLoss !== undefined ? data.stopLoss : data.stop_loss) || 0,
-  profitLoss: parseFloat(data.profitLoss !== undefined ? data.profitLoss : data.profit_loss) || 0,
-  riskReward: parseFloat(data.riskReward !== undefined ? data.riskReward : data.risk_reward) || 0,
-  entryTime: data.entryTime || data.entry_time,
-  session: data.session || '',
-  direction: data.direction || '',
-  followedPlan: data.followedPlan !== undefined ? data.followedPlan : data.followed_plan,
-  rating: data.rating || 5,
-  mistakes: data.mistakes || '',
-  wentRight: data.wentRight || data.went_right || '',
-  entryWindow: data.entryWindow || data.entry_window || '',
-  model: data.model || '',
-  playbookId: data.playbookId || data.playbook_id || null,
-  positiveTags: parseTags(data.positiveTags || data.positive_tags),
-  negativeTags: parseTags(data.negativeTags || data.negative_tags),
-  account: data.account || '',
-  be: data.be || false,
-  win: (parseFloat(data.profitLoss !== undefined ? data.profitLoss : data.profit_loss) || 0) > 0,
-  propAccountId: data.propAccountId || data.prop_account_id || null,
-  commission: parseFloat(data.commission) || 0,
-  swap: parseFloat(data.swap) || 0,
-  status: data.status || 'CLOSED',
-  floatingPnl: parseFloat(data.floating_pnl) || 0,
-  closeTime: data.close_time
-});
-
-const formatMissedTradeData = (data) => ({
-  id: data.id,
-  symbol: data.symbol,
-  missedEntryPrice: parseFloat(data.missedEntryPrice !== undefined ? data.missedEntryPrice : data.missed_entry_price) || 0,
-  missedExitPrice: parseFloat(data.missedExitPrice !== undefined ? data.missedExitPrice : data.missed_exit_price) || 0,
-  predictedPnl: parseFloat(data.predictedPnl !== undefined ? data.predictedPnl : data.predicted_pnl) || 0,
-  date: data.date || data.entry_time,
-  reason: data.reason || ''
-});
-
-const calculateMetrics = (tradesList) => {
-  const total = tradesList.length;
-  if (total === 0) {
-    return { winRate: 0, totalPnL: 0, returns: 0, profitFactor: 0, maxDrawdown: 0, avgWin: 0, avgLoss: 0, expectancy: 0 };
-  }
-  const winningTrades = tradesList.filter(t => t.profitLoss > 0);
-  const losingTrades = tradesList.filter(t => t.profitLoss < 0);
-  const winning = winningTrades.length;
-  const losing = losingTrades.length;
-  const winRate = (winning / total) * 100;
-  const totalPnL = tradesList.reduce((sum, t) => sum + t.profitLoss, 0);
-  const expectancy = totalPnL / total;
-  const returns = (totalPnL / 10000) * 100;
-  const grossProfit = winningTrades.reduce((sum, t) => sum + t.profitLoss, 0);
-  const grossLoss = Math.abs(losingTrades.reduce((sum, t) => sum + t.profitLoss, 0));
-  const profitFactor = grossLoss === 0 ? 0 : grossProfit / grossLoss;
-
-  const sortedTrades = [...tradesList].sort((a, b) => new Date(a.entryTime) - new Date(b.entryTime));
-  let cumulative = 0, peak = 0, maxDrawdown = 0;
-  sortedTrades.forEach(t => {
-    cumulative += t.profitLoss;
-    if (cumulative > peak) peak = cumulative;
-    const drawdown = peak === 0 ? 0 : ((peak - cumulative) / peak) * 100;
-    if (drawdown > maxDrawdown) maxDrawdown = drawdown;
-  });
-
-  const avgWin = winning === 0 ? 0 : grossProfit / winning;
-  const avgLoss = losing === 0 ? 0 : grossLoss / losing;
-
-  return {
-    winRate: parseFloat(winRate.toFixed(2)),
-    totalPnL: parseFloat(totalPnL.toFixed(2)),
-    returns: parseFloat(returns.toFixed(2)),
-    profitFactor: parseFloat(profitFactor.toFixed(2)),
-    maxDrawdown: parseFloat(maxDrawdown.toFixed(2)),
-    avgWin: parseFloat(avgWin.toFixed(2)),
-    avgLoss: parseFloat(avgLoss.toFixed(2)),
-    expectancy: parseFloat(expectancy.toFixed(2))
-  };
-};
-
-const calculateAccountGrowth = (trades) => {
-  const sortedTrades = [...trades].sort((a, b) => new Date(a.entryTime) - new Date(b.entryTime));
-  let cumulative = 0;
-  return sortedTrades.map((t, index) => {
-    cumulative += t.profitLoss;
-    return { trade: `T${index + 1}`, cumulative: parseFloat(cumulative.toFixed(2)), date: t.entryTime };
-  });
-};
-
-const getGradientOffset = (accountGrowthData) => {
-  if (accountGrowthData.length === 0) return 0;
-  const dataMax = Math.max(...accountGrowthData.map(i => i.cumulative));
-  const dataMin = Math.min(...accountGrowthData.map(i => i.cumulative));
-  if (dataMax <= 0) return 0;
-  if (dataMin >= 0) return 1;
-  return dataMax / (dataMax - dataMin);
-};
-
-const calculateRecoveryFactor = (trades) => {
-  if (trades.length === 0) return 0;
-  const totalPnL = trades.reduce((sum, t) => sum + t.profitLoss, 0);
-  const sortedTrades = [...trades].sort((a, b) => new Date(a.entryTime) - new Date(b.entryTime));
-  let cumulative = 0, peak = 0, maxDrawdown = 0;
-  sortedTrades.forEach(t => {
-    cumulative += t.profitLoss;
-    if (cumulative > peak) peak = cumulative;
-    const drawdown = peak === 0 ? 0 : ((peak - cumulative) / peak) * 100;
-    if (drawdown > maxDrawdown) maxDrawdown = drawdown;
-  });
-  return maxDrawdown === 0 ? 0 : totalPnL / (maxDrawdown / 100 * Math.abs(peak));
-};
-
-const calculateConsistencyScore = (trades) => {
-  if (trades.length === 0) return 0;
-  const winningTrades = trades.filter(t => t.profitLoss > 0);
-  const winRate = winningTrades.length / trades.length;
-  const metrics = calculateMetrics(trades);
-  const profitFactorScore = Math.min(metrics.profitFactor, 3) / 3;
-  return parseFloat((winRate * 0.6 + profitFactorScore * 0.4) * 100).toFixed(2);
-};
-
-const formatCurrency = (number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD',
-    minimumFractionDigits: 0, maximumFractionDigits: 0,
-  }).format(number);
-};
-
-const formatCurrencySigned = (number) => {
-  const formatted = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD',
-    minimumFractionDigits: 0, maximumFractionDigits: 0,
-  }).format(Math.abs(number));
-  return `${number >= 0 ? '+' : '-'}${formatted}`;
-};
-
-const formatPnL = (number, showSign = true) => {
-  const abs = Math.abs(number);
-  const formatted = new Intl.NumberFormat('en-US', {
-    style: 'currency', currency: 'USD',
-    minimumFractionDigits: 0, maximumFractionDigits: 0,
-  }).format(abs);
-  if (!showSign) return formatted;
-  return `${number >= 0 ? '+' : '-'}${formatted}`;
-};
-
-const CustomTooltip = ({ active, payload, label }) => {
-  if (active && payload && payload.length) {
-    const val = payload[0].value;
-    const isNegative = val < 0;
-    const color = isNegative ? '#e5484d' : '#4cc38a';
-    return (
-      <div style={{
-        background: '#1c1a18', border: `1px solid ${color}`,
-        padding: '12px 16px', borderRadius: '10px',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
-      }}>
-        <p style={{ color: '#aaa398', margin: '0 0 4px 0', fontSize: '11px', textTransform: 'uppercase', fontWeight: 500, letterSpacing: '0.06em' }}>
-          {label}
-        </p>
-        <p style={{ color: color, margin: 0, fontWeight: 600, fontSize: '14px', fontFamily: 'JetBrains Mono, monospace' }}>
-          {val >= 0 ? '+' : ''}${Math.abs(val).toFixed(2)}
-        </p>
-      </div>
-    );
-  }
-  return null;
-};
-
-export default function App() {
+function App() {
   const [activeTab, setActiveTab] = useState('home');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -537,8 +344,8 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      {/* Background — subtle warm tone, no gradients or noise */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(212,168,67,0.03) 0%, transparent 70%)' }} />
+      {/* Background — subtle depth */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: 'linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-page) 100%)' }} />
 
       {/* Sidebar */}
       <aside className={`sidebar ${isSidebarOpen ? '' : 'collapsed'}`} role="navigation" aria-label="Main navigation">
@@ -558,7 +365,7 @@ export default function App() {
           {sidebarGroups.map(group => (
             <div key={group.category} className="nav-group">
               <div className="nav-group-label">{group.category}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 {group.items.map(item => {
                   const Icon = item.icon;
                   const isActive = activeTab === item.value;
@@ -942,7 +749,7 @@ function DashboardContent(props) {
                       {data && <div className="calendar-day-pnl tabular">{formatPnL(data.pnl, true)}</div>}
                     </button>
                   );
-                })}
+                ))}
               </div>
             </div>
           </div>
@@ -1149,3 +956,34 @@ function DayModal({ date, trades, metrics, onClose }) {
     </div>
   );
 }
+
+/* ==========================================================================
+   Dashboard Content — component styles
+   ========================================================================== */
+
+function CustomTooltip({ active, payload, label }) {
+  if (active && payload && payload.length) {
+    const val = payload[0].value;
+    const isNegative = val < 0;
+    const color = isNegative ? '#e5484d' : '#4cc38a';
+    return (
+      <div style={{
+        background: '#1c1a18', border: `1px solid ${color}`,
+        padding: '12px 16px', borderRadius: '10px',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+      }}>
+        <p style={{ color: '#aaa398', margin: '0 0 4px 0', fontSize: '11px', textTransform: 'uppercase', fontWeight: 500, letterSpacing: '0.06em', fontFamily: 'inherit' }}>
+          {label}
+        </p>
+        <p style={{ color: color, margin: 0, fontWeight: 600, fontSize: '14px', fontFamily: 'JetBrains Mono, monospace' }}>
+          {val >= 0 ? '+' : ''}${Math.abs(val).toFixed(2)}
+        </p>
+      </div>
+    );
+  }
+  return null;
+}
+
+/* ==========================================================================
+   App shell end
+   ========================================================================== */

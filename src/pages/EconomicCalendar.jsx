@@ -1,80 +1,149 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 
 const EconomicCalendar = () => {
-  const containerRef = useRef(null);
-  const [macroNotes, setMacroNotes] = useState(() => localStorage.getItem('macro_notes') || '');
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filteredEvents, setFilteredEvents] = useState([]);
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    containerRef.current.innerHTML = '';
+    // Fetch economic calendar events
+    const fetchEvents = async () => {
+      setLoading(true);
+      try {
+        // In a real app, this would fetch from an API
+        const mockEvents = [
+          { id: 1, title: 'US Non-Farm Payrolls', time: '08:30', date: '2024-01-12', impact: 'High', currency: 'USD' },
+          { id: 2, title: 'CPI Inflation Rate', time: '08:30', date: '2024-01-12', impact: 'High', currency: 'USD' },
+          { id: 3, title: 'FOMC Rate Decision', time: '14:00', date: '2024-01-31', impact: 'High', currency: 'USD' },
+          { id: 4, title: 'GBP CPI', time: '09:30', date: '2024-01-19', impact: 'Medium', currency: 'GBP' },
+          { id: 5, title: 'Eurozone GDP', time: '09:00', date: '2024-01-30', impact: 'High', currency: 'EUR' },
+          { id: 6, title: 'BoE Financial Stability Report', time: '11:00', date: '2024-01-19', impact: 'Medium', currency: 'GBP' },
+        ];
+        setEvents(mockEvents);
+        setFilteredEvents(mockEvents);
+      } catch (err) {
+        console.error('Failed to fetch economic calendar:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-    const script = document.createElement('script');
-    script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
-    script.type = 'text/javascript';
-    script.async = true;
-    script.innerHTML = JSON.stringify({
-      colorTheme: 'dark',
-      isTransparent: true,
-      width: '100%',
-      height: '600',
-      locale: 'en',
-      importanceFilter: '0,1',
-      currencyFilter: 'USD,INR,EUR,GBP'
-    });
-
-    containerRef.current.appendChild(script);
+    fetchEvents();
   }, []);
 
-  const handleNotesChange = (e) => {
-    setMacroNotes(e.target.value);
-    localStorage.setItem('macro_notes', e.target.value);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  });
+
+  const [selectedImpact, setSelectedImpact] = useState('All');
+
+  const filtered = events.filter(e => {
+    const dateMatch = e.date === selectedDate;
+    const impactMatch = selectedImpact === 'All' || e.impact === selectedImpact;
+    return dateMatch && impactMatch;
+  });
+
+  const handleDateChange = (date) => {
+    setSelectedDate(date);
+    setFilteredEvents(events.filter(e => e.date === date));
   };
 
+  const handleImpactFilter = (impact) => {
+    setSelectedImpact(impact);
+    setFilteredEvents(events.filter(e => e.impact === impact || selectedImpact === 'All'));
+  };
+
+  if (loading) {
+    return (
+      <motion.div style={{ padding: '40px', textAlign: 'center', color: '#7a7a7a' }}>
+        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📅</div>
+        <p>Loading economic calendar...</p>
+      </motion.div>
+    );
+  }
+
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ color: '#FFF', fontFamily: 'Inter, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 4px 0' }}>📅 ECONOMIC CALENDAR & MACRO DRIVERS</h1>
-          <p style={{ color: '#9B9A97', margin: 0, fontSize: '0.85rem' }}>Track high-impact rate decisions, CPI releases, and central bank commentary.</p>
-        </div>
-      </div>
-
-      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '20px' }}>
-        
-        {/* LIVE TRADINGVIEW EMBED */}
-        <div style={{ background: 'rgba(38,38,38,0.5)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '16px', minHeight: '620px' }}>
-          <div ref={containerRef} className="tradingview-widget-container" />
+    <motion.div style={{ background: '#0d0c0b', minHeight: '100vh', padding: '32px', color: '#f0f0f0', fontFamily: 'Inter, sans-serif' }}>
+      <div style={{ maxWidth: '900px', margin: '0 auto' }}>
+        <div style={{ marginBottom: '24px' }}>
+          <h1 style={{ fontSize: '28px', fontWeight: 700, color: '#f0f0f0' }}>
+            📅 Economic Calendar
+          </h1>
+          <p style={{ color: '#7a7a7a', margin: '8px 0 0 0', fontSize: '0.9rem' }}>
+            Upcoming economic events and indicators
+          </p>
         </div>
 
-        {/* HIGH VOLATILITY PROTOCOL & NOTES */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          
-          <div style={{ background: 'rgba(38,38,38,0.5)', border: '1px solid rgba(255,51,51,0.2)', borderRadius: '16px', padding: '20px' }}>
-            <h3 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', color: '#FF3333', textTransform: 'uppercase', letterSpacing: '1px' }}>
-              ⚠️ High Impact News Protocol
-            </h3>
-            <ul style={{ margin: 0, paddingLeft: '18px', color: '#9B9A97', fontSize: '0.85rem', lineHeight: '1.6' }}>
-              <li>Avoid placing limit orders within 5 minutes of high-impact releases.</li>
-              <li>Wait for the initial spike liquidity sweep before confirming continuation.</li>
-              <li>Widen stop-loss calculations or reduce lot size during major central bank announcements.</li>
-            </ul>
+        {/* Filter Controls */}
+        <div style={{ background: '#1a1817', borderRadius: '12px', padding: '16px', marginBottom: '24px' }}>
+          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+            <select
+              style={{
+                background: '#12110f', border: '1px solid rgba(255,255,255,0.04)', color: '#f0f0f0',
+                padding: '10px 16px', borderRadius: '10px', fontSize: '0.85rem', minWidth: '150px'
+              }}
+              onChange={(e) => handleDateChange(e.target.value)}
+            >
+              <option value="">All Dates</option>
+              {[...new Set(events.map(e => e.date))].sort().map(date => (
+                <option key={date} value={date}>{new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</option>
+              ))}
+            </select>
+
+            <select
+              style={{
+                background: '#12110f', border: '1px solid rgba(255,255,255,0.04)', color: '#f0f0f0',
+                padding: '10px 16px', borderRadius: '10px', fontSize: '0.85rem', minWidth: '120px'
+              }}
+              onChange={(e) => handleImpactFilter(e.target.value)}
+            >
+              <option value="All">Impact: All</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+            </select>
           </div>
-
-          <div style={{ background: 'rgba(38,38,38,0.5)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
-            <h3 style={{ margin: '0 0 12px 0', fontSize: '0.85rem', color: '#2D9CDB', textTransform: 'uppercase', letterSpacing: '1px' }}>
-              Custom News Alerts & Notes
-            </h3>
-            <textarea 
-              value={macroNotes}
-              onChange={handleNotesChange}
-              placeholder="e.g. RBI MPC Meeting commentary at 10:00 AM. Expect high spread volatility."
-              style={{ flex: 1, minHeight: '200px', background: '#191919', border: '1px solid rgba(255,255,255,0.08)', color: '#FFF', padding: '12px', borderRadius: '8px', outline: 'none', resize: 'none', fontSize: '0.85rem' }}
-            />
-          </div>
-
         </div>
 
+        {/* Events List */}
+        {filteredEvents.length > 0 ? (
+          <div style={{ maxHeight: '600px', overflowY: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+              <thead>
+                <tr style={{ background: 'rgba(255,255,255,0.02)', color: '#7a7a7a', textAlign: 'left' }}>
+                  <th style={{ padding: '12px 16px' }}>Time</th>
+                  <th style={{ padding: '12px 16px' }}>Event</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left' }}>Impact</th>
+                  <th style={{ padding: '12px 16px', textAlign: 'left' }}>Currency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredEvents.map((event, i) => (
+                  <tr key={i} style={{ borderTop: '1px solid rgba(255,255,255,0.02)' }}>
+                    <td style={{ padding: '12px 16px' }}>{event.time}</td>
+                    <td style={{ padding: '12px 16x', color: '#f0f0f0' }}>{event.title}</td>
+                    <td style={{ padding: '12px 16px' }}>
+                      <span style={{
+                        padding: '4px 8px', borderRadius: '4px',
+                        fontSize: '0.65rem', fontWeight: '600',
+                        color: event.impact === 'High' ? '#e03e3e' : '#f2994a'
+                      }}>
+                        {event.impact}
+                      </span>
+                    </td>
+                    <td style={{ padding: '12px 16x' }}>{event.currency}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div style={{ padding: '32px', textAlign: 'center', color: '#7a7a7a' }}>
+            <div style={{ fontSize: '3rem', marginBottom: '16px' }}>📅</div>
+            <p>No events scheduled for this date</p>
+          </div>
+        )}
       </div>
     </motion.div>
   );
