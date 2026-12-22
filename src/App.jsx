@@ -266,7 +266,7 @@ const CustomTooltip = ({ active, payload, label }) => {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const [trades, setTrades] = useState([]);
   const [missedTrades, setMissedTrades] = useState([]);
@@ -541,7 +541,7 @@ export default function App() {
       <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(212,168,67,0.03) 0%, transparent 70%)' }} />
 
       {/* Sidebar */}
-      <aside className={`sidebar ${isSidebarOpen ? 'open' : ''}`} role="navigation" aria-label="Main navigation">
+      <aside className={`sidebar ${isSidebarOpen ? '' : 'collapsed'}`} role="navigation" aria-label="Main navigation">
         <div className="sidebar-header">
           <div className="sidebar-brand">
             <div className="sidebar-brand-mark" aria-hidden="true">
@@ -566,7 +566,7 @@ export default function App() {
                     <button
                       key={item.value}
                       className={`nav-item ${isActive ? 'active' : ''}`}
-                      onClick={() => { setActiveTab(item.value); setIsSidebarOpen(false); }}
+                      onClick={() => { setActiveTab(item.value); }}
                       aria-current={isActive ? 'page' : undefined}
                     >
                       <Icon aria-hidden="true" />
@@ -592,7 +592,7 @@ export default function App() {
       </aside>
 
       {/* Mobile sidebar backdrop */}
-      {isSidebarOpen && (
+      {isSidebarOpen && window.innerWidth < 1100 && (
         <div
           className="modal-overlay"
           onClick={() => setIsSidebarOpen(false)}
@@ -605,7 +605,7 @@ export default function App() {
         {/* Header */}
         <header className="header" role="banner">
           <div className="header-left">
-            <button className="header-menu-btn btn btn-icon" onClick={() => setIsSidebarOpen(true)} aria-label="Open menu">
+            <button className="header-menu-btn btn btn-icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)} aria-label="Toggle menu">
               <Menu size={20} />
             </button>
             <h1 className="header-title">

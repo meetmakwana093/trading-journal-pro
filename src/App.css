@@ -85,6 +85,13 @@ body {
   position: relative;
   z-index: 30;
   flex-shrink: 0;
+  transition: width var(--mid) var(--ease);
+}
+
+.sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+  border-right: none;
 }
 
 .sidebar-header {
@@ -120,7 +127,13 @@ body {
   color: var(--text-primary);
 }
 
-.sidebar-close { display: none; }
+.sidebar-close {
+  display: flex;
+}
+
+.header-menu-btn {
+  display: flex;
+}
 
 .sidebar-nav {
   flex: 1;
