@@ -154,9 +154,9 @@ const CircularProgress = ({ value, max = 100, size = 120, strokeWidth = 8, color
   );
 };
 
-const PropFirmOverview = ({ trades = [], onRefresh, selectedAccountId, onAccountChange }) => {
+const PropFirmOverview = ({ trades = [], onRefresh, selectedAccountId: propSelectedAccountId, onAccountChange }) => {
   const [accounts, setAccounts] = useState([]);
-  const [selectedAccountId, setSelectedAccountId] = useState(null);
+  const [selectedAccountId, setSelectedAccountId] = useState(propSelectedAccountId);
   const [metrics, setMetrics] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);

@@ -293,7 +293,7 @@ const PayoutTracker = ({ trades = [], selectedAccountId, onAccountChange }) => {
           <div style={{ color: '#3b82f6', fontSize: '2.5rem', fontWeight: 800, fontFamily: 'JetBrains Mono, monospace' }}>
             {formatCurrency(totalWithdrawn, account?.currency).replace('$', '')}
           </div>
-          <div style={{ marginTop: '8px', color: '#9CA3AF', fontSize: '0.8rem', display: 'flex', gap: '16px', fontSize: '0.75rem' }}>
+          <div style={{ marginTop: '8px', color: '#9CA3AF', fontSize: '0.75rem', display: 'flex', gap: '16px' }}>
             <span>Your: <strong style={{ color: '#00FF88' }}>{formatCurrency(totalTraderReceived, account?.currency)}</strong></span>
             <span>Firm: <strong style={{ color: '#FF3333' }}>{formatCurrency(totalFirmReceived, account?.currency)}</strong></span>
           </div>
