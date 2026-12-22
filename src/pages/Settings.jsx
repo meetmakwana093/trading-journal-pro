@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { getToken } from '../auth/authService';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -35,83 +34,93 @@ const Settings = () => {
     })
       .then(res => res.json())
       .then(() => {
-        setSavedStatus('Settings Saved Successfully!');
+        setSavedStatus('Settings saved successfully');
         setTimeout(() => setSavedStatus(''), 3000);
       })
       .catch(() => alert('Failed to save settings.'));
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ color: '#FFF', fontFamily: 'Inter, sans-serif', maxWidth: '900px' }}>
-      
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+    <div style={{ maxWidth: '800px' }}>
+      <div className="section-header" style={{ marginBottom: '24px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: '0 0 4px 0' }}>⚙️ RISK & ACCOUNT SETTINGS</h1>
-          <p style={{ color: '#9B9A97', margin: 0, fontSize: '0.85rem' }}>Configure risk guardrails, baseline capital, and platform parameters.</p>
+          <h2 style={{ fontSize: '20px', fontWeight: 500, margin: '0 0 4px 0', color: 'var(--text-primary)' }}>
+            Risk & Account Settings
+          </h2>
+          <p style={{ color: 'var(--text-secondary)', margin: 0, fontSize: '13px' }}>
+            Configure risk guardrails, baseline capital, and default parameters.
+          </p>
         </div>
         {savedStatus && (
-          <span style={{ color: '#00FF88', fontWeight: 700, fontSize: '0.9rem' }}>{savedStatus}</span>
+          <span style={{ color: 'var(--positive)', fontWeight: 500, fontSize: '13px' }}>{savedStatus}</span>
         )}
       </div>
 
       <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        
-        {/* CAPITAL & LOSS GUARDRAILS */}
-        <div style={{ background: 'rgba(38,38,38,0.5)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '24px' }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '0.9rem', color: '#00FF88', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        {/* Capital & Drawdown Limits */}
+        <div className="card" style={{ padding: '24px' }}>
+          <h3 className="card-title" style={{ color: 'var(--accent-strong)', marginBottom: '16px' }}>
             Account Capital & Drawdown Limits
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="grid-2">
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#9B9A97', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 700 }}>Starting Account Capital ($)</label>
+              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.06em' }}>
+                Starting Account Capital ($)
+              </label>
               <input
                 type="number"
                 name="starting_balance"
                 value={settings.starting_balance}
                 onChange={handleChange}
-                style={{ width: '100%', background: '#191919', border: '1px solid rgba(255,255,255,0.08)', color: '#FFF', padding: '10px 14px', borderRadius: '8px', outline: 'none' }}
+                style={{ width: '100%', background: 'var(--bg-deep)', border: '1px solid var(--border-hair)', color: 'var(--text-primary)', padding: '10px 14px', borderRadius: 'var(--r-control)', outline: 'none', fontFamily: 'JetBrains Mono, monospace' }}
                 required
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#9B9A97', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 700 }}>Max Daily Loss Limit ($)</label>
+              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.06em' }}>
+                Max Daily Loss Limit ($)
+              </label>
               <input
                 type="number"
                 name="max_daily_loss"
                 value={settings.max_daily_loss}
                 onChange={handleChange}
-                style={{ width: '100%', background: '#191919', border: '1px solid rgba(255,51,51,0.3)', color: '#FF5555', padding: '10px 14px', borderRadius: '8px', outline: 'none', fontWeight: 700 }}
+                style={{ width: '100%', background: 'var(--bg-deep)', border: '1px solid rgba(229,72,77,0.3)', color: 'var(--negative)', padding: '10px 14px', borderRadius: 'var(--r-control)', outline: 'none', fontWeight: 500, fontFamily: 'JetBrains Mono, monospace' }}
                 required
               />
             </div>
           </div>
         </div>
 
-        {/* RISK EXECUTION PARAMETERS */}
-        <div style={{ background: 'rgba(38,38,38,0.5)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '16px', padding: '24px' }}>
-          <h3 style={{ margin: '0 0 16px 0', fontSize: '0.9rem', color: '#2D9CDB', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        {/* Execution Defaults */}
+        <div className="card" style={{ padding: '24px' }}>
+          <h3 className="card-title" style={{ color: 'var(--text-primary)', marginBottom: '16px' }}>
             Execution Defaults
           </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="grid-2">
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#9B9A97', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 700 }}>Target Risk Per Trade (%)</label>
+              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.06em' }}>
+                Target Risk Per Trade (%)
+              </label>
               <input
                 type="number"
                 step="0.1"
                 name="risk_per_trade_percent"
                 value={settings.risk_per_trade_percent}
                 onChange={handleChange}
-                style={{ width: '100%', background: '#191919', border: '1px solid rgba(255,255,255,0.08)', color: '#FFF', padding: '10px 14px', borderRadius: '8px', outline: 'none' }}
+                style={{ width: '100%', background: 'var(--bg-deep)', border: '1px solid var(--border-hair)', color: 'var(--text-primary)', padding: '10px 14px', borderRadius: 'var(--r-control)', outline: 'none', fontFamily: 'JetBrains Mono, monospace' }}
                 required
               />
             </div>
             <div>
-              <label style={{ display: 'block', fontSize: '0.75rem', color: '#9B9A97', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 700 }}>Primary Trading Session</label>
+              <label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '6px', fontWeight: 500, letterSpacing: '0.06em' }}>
+                Primary Trading Session
+              </label>
               <select
                 name="default_session"
                 value={settings.default_session}
                 onChange={handleChange}
-                style={{ width: '100%', background: '#191919', border: '1px solid rgba(255,255,255,0.08)', color: '#FFF', padding: '10px 14px', borderRadius: '8px', outline: 'none' }}
+                style={{ width: '100%', background: 'var(--bg-deep)', border: '1px solid var(--border-hair)', color: 'var(--text-primary)', padding: '10px 14px', borderRadius: 'var(--r-control)', outline: 'none' }}
               >
                 <option value="New York">New York</option>
                 <option value="London">London</option>
@@ -121,20 +130,11 @@ const Settings = () => {
           </div>
         </div>
 
-        <button
-          type="submit"
-          style={{
-            background: '#00FF88', color: '#080B14', border: 'none',
-            padding: '14px 24px', borderRadius: '8px', fontWeight: 800,
-            fontSize: '1rem', cursor: 'pointer', marginTop: '10px'
-          }}
-        >
+        <button type="submit" className="btn btn-primary" style={{ alignSelf: 'flex-start', height: '44px', padding: '0 28px' }}>
           Save Configuration
         </button>
-
       </form>
-
-    </motion.div>
+    </div>
   );
 };
 
