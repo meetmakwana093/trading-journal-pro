@@ -65,8 +65,8 @@ A complete visual and UI/UX transformation of the existing Trading Journal Pro S
 - [x] Review Page — trade review interface
 - [x] Milestones Page — achievements tracking
 - [x] Data Import — data import interface
-- [ ] AI Coach — pending
-- [ ] Challenge Settings — pending
+- [x] AI Coach — AI-powered coaching and insights
+- [x] Challenge Settings — challenge rules configuration
 - [ ] All other pages — pending
 
 ## Phase 5: Advanced Visual Experience
