@@ -983,6 +983,7 @@ function CustomTooltip({ active, payload, label }) {
   }
   return null;
 }
+export default App;
 
 /* ==========================================================================
    App shell end
