@@ -67,7 +67,7 @@ const AICoach = ({ trades = [], playbooks = [] }) => {
     }
 
     // Risk analysis
-    if (metrics.profitFactor && parseFloat metrics.profitFactor < 1.5) {
+    if (metrics.profitFactor && parseFloat(metrics.profitFactor) < 1.5) {
       suggestions.push({
         id: 3,
         title: 'Profit Factor Below 1.5',
@@ -78,7 +78,7 @@ const AICoach = ({ trades = [], playbooks = [] }) => {
     }
 
     // Drawdown analysis
-    if (metrics.maxDrawdown && parseFloat metrics.maxDrawdown > 20) {
+    if (metrics.maxDrawdown && parseFloat(metrics.maxDrawdown) > 20) {
       suggestions.push({
         id: 4,
         title: 'High Max Drawdown',
@@ -91,7 +91,7 @@ const AICoach = ({ trades = [], playbooks = [] }) => {
     // R-multiple analysis
     const rMultiples = trades.map(t => t.riskReward || 0);
     const avgRMultiple = rMultiples.reduce((sum, r) => sum + r, 0) / rMultiples.length;
-    if (avgRMultiple && parseFloat avgRMultiple < 1) {
+    if (avgRMultiple && parseFloat(avgRMultiple) < 1) {
       suggestions.push({
         id: 5,
         title: 'Average R-Multiple Below 1R',
