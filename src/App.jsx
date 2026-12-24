@@ -748,7 +748,8 @@ function DashboardContent(props) {
                       <div className="calendar-day-number">{day}</div>
                       {data && <div className="calendar-day-pnl tabular">{formatPnL(data.pnl, true)}</div>}
                     </button>
-                ))
+                );
+              })}
               </div>
             </div>
           </div>
