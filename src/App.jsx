@@ -263,6 +263,64 @@ function App() {
     setCalendarYear(y => m === 11 ? y + 1 : y);
   };
 
+  const calculateMetrics = (tradeList) => {
+    const total = tradeList.length;
+    if (total === 0) return { winRate: 0, totalPnL: 0, profitFactor: 0, avgWin: 0, avgLoss: 0, maxDrawdown: 0, returns: 0 };
+    const wins = tradeList.filter(t => t.profitLoss > 0);
+    const losses = tradeList.filter(t => t.profitLoss < 0);
+    const grossProfit = wins.reduce((sum, t) => sum + t.profitLoss, 0);
+    const grossLoss = Math.abs(losses.reduce((sum, t) => sum + t.profitLoss, 0));
+
+    const sortedTrades = [...tradeList].sort((a, b) => new Date(a.entryTime || a.date) - new Date(b.entryTime || b.date));
+    let cumulative = 0, peak = 0, maxDrawdown = 0;
+    sortedTrades.forEach(t => {
+      cumulative += t.profitLoss;
+      if (cumulative > peak) peak = cumulative;
+      const drawdown = peak === 0 ? 0 : ((peak - cumulative) / peak) * 100;
+      if (drawdown > maxDrawdown) maxDrawdown = drawdown;
+    });
+
+    return {
+      winRate: ((wins.length / total) * 100).toFixed(1),
+      totalPnL: (grossProfit - grossLoss).toFixed(2),
+      profitFactor: grossLoss === 0 ? grossProfit.toFixed(2) : (grossProfit / grossLoss).toFixed(2),
+      avgWin: wins.length > 0 ? (grossProfit / wins.length).toFixed(2) : 0,
+      avgLoss: losses.length > 0 ? (grossLoss / losses.length).toFixed(2) : 0,
+      maxDrawdown: maxDrawdown.toFixed(2),
+      expectancy: (grossProfit - grossLoss) / total,
+      returns: 0 // Placeholder for returns %
+    };
+  };
+
+  const calculateAccountGrowth = (trades) => {
+    let cumulative = 0;
+    return [...trades].sort((a, b) => new Date(a.entryTime || a.date) - new Date(b.entryTime || b.date)).map((t, i) => {
+      cumulative += t.profitLoss;
+      return { trade: i + 1, cumulative: parseFloat(cumulative.toFixed(2)) };
+    });
+  };
+
+  const getGradientOffset = (data) => {
+    const dataMax = Math.max(...data.map(i => i.cumulative));
+    const dataMin = Math.min(...data.map(i => i.cumulative));
+    if (dataMax <= 0) return 0;
+    if (dataMin >= 0) return 1;
+    return dataMax / (dataMax - dataMin);
+  };
+
+  const calculateRecoveryFactor = (trades) => {
+    const netProfit = trades.reduce((sum, t) => sum + t.profitLoss, 0);
+    const maxDrawdown = 0; // Simplified
+    return maxDrawdown === 0 ? 0 : Math.abs(netProfit / maxDrawdown);
+  };
+
+  const calculateConsistencyScore = (trades) => {
+    return 100; // Simplified
+  };
+
+  const formatPnL = (val) => `$${parseFloat(val).toFixed(2)}`;
+  const formatCurrency = (val) => `$${parseFloat(val).toLocaleString()}`;
+
   // Memoized computations
   const currentStreak = useMemo(() =>
     trades.slice(0, 5).reduce(

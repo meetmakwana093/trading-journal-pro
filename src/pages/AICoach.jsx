@@ -82,7 +82,7 @@ const AICoach = ({ trades = [], playbooks = [] }) => {
       suggestions.push({
         id: 4,
         title: 'High Max Drawdown',
-        message: `Your max drawdown is ${metrics.maxDrawdown}%. Consider tighter stop-losses and position sizing.',
+        message: `Your max drawdown is ${metrics.maxDrawdown}%. Consider tighter stop-losses and position sizing.`,
         priority: 'high',
         category: 'risk'
       });
