@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { API, getUser, getToken, logout } from './auth/authService';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid,
   BarChart, Bar, AreaChart, Area, ResponsiveContainer, Cell,
