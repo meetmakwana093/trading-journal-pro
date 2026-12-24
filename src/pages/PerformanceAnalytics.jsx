@@ -177,7 +177,7 @@ const PerformanceAnalytics = ({ trades = [], selectedAccountId, onAccountChange 
 
   // Session performance
   const sessionData = useMemo(() => {
-    const acc = { Asian: 0, London: 0, New York: 0 };
+    const acc = { Asian: 0, London: 0, NewYork: 0 };
     trades.forEach(t => {
       const session = t.session || 'Asian';
       if (acc[session] !== undefined) acc[session] += parseFloat(t.profitLoss) || 0;
