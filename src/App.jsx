@@ -15,11 +15,22 @@ import {
 
 import './App.css';
 
+const formatTradeData = (t) => t;
+const formatMissedTradeData = (t) => t;
+
 const parseTags = (tags) => {
   if (Array.isArray(tags)) return tags;
   if (typeof tags === 'string' && tags.trim() !== '') return tags.split(',').map(t => t.trim());
   return [];
 };
+
+const formatPnL = (val, showSign = true) => {
+  const num = parseFloat(val) || 0;
+  const sign = showSign ? (num >= 0 ? '+' : '-') : '';
+  return `${sign}$${Math.abs(num).toFixed(2)}`;
+};
+
+const formatCurrency = (val) => `$${parseFloat(val || 0).toLocaleString()}`;
 
 const sidebarGroups = [
   {
@@ -317,9 +328,6 @@ function App() {
   const calculateConsistencyScore = (trades) => {
     return 100; // Simplified
   };
-
-  const formatPnL = (val) => `$${parseFloat(val).toFixed(2)}`;
-  const formatCurrency = (val) => `$${parseFloat(val).toLocaleString()}`;
 
   // Memoized computations
   const currentStreak = useMemo(() =>
